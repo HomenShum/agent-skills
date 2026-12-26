@@ -1,18 +1,18 @@
 # Skill ingestion design
 
-A skill the model may or may not load cannot be relied on to run first, so each of the 66 skills here gets a place in one order and the lightest host mechanism that puts it in front of the agent at the right moment.
+A skill the model may or may not load cannot be relied on to run first, so each of the 70 skills here gets a place in one order and the lightest host mechanism that puts it in front of the agent at the right moment.
 
 Legend: 🌐 external source (link and quote under [Sources](#sources)) · 🏢 file in this repository · ⚠️ inferred, no source · ✅ ships a script check · 🤖 fits a fresh subagent
 
 ## Summary
 
-Status: **proposed**. Nothing here is installed, and no host was run. Last checked 10 Dec 2026.
+Status: **proposed**. Nothing here is installed, and no host was run. Host documentation last checked 10 Dec 2026. Skill counts and routing cases updated 26 Dec 2026.
 
 - **Order.** Nine ranks, 0 to 8: request and permissions, authority and state, evidence source, frame, run setup, method, verify, output shape, upkeep. An earlier rank feeds the next, and a later rank cannot repair an earlier mistake.
-- **Mechanism.** 36 skills stay plain on-demand skills. 4 get a prompt hook and a rule line, 1 a prompt hook alone, 4 a rule line alone, 2 a tool-time gate, 2 a session-start reminder, 4 an owner-set schedule, and 11 stay typed commands. 19 also ship a script check.
+- **Mechanism.** 41 skills stay plain on-demand skills. 4 get a prompt hook and a rule line, 1 a prompt hook alone, 5 a rule line alone, 2 a tool-time gate, 2 a session-start reminder, 4 an owner-set schedule, and 11 stay typed commands. 21 also ship a script check.
 - **The key problem.** `external-research-first` is rank 2. Three hosts document context injection with the prompt (Claude Code, Codex, Gemini CLI). Grok Build's Terminal UI documents that it discards it. Antigravity can inject before each model call through a different contract, which is not drafted here. Everywhere else the layer is an always-on rule line. A hook puts the reminder in context. It does not show that the model ran the skill.
 - **Detection.** Regex in a prompt hook for 5 skills with distinct cue words, tool events for 2, session events for 2, the model's own reading of the description for the rest. A classifier is not recommended yet.
-- **Evidence.** The example hook returns the expected route on 24 of 24 synthetic cases. On 118 prompts written for other skills it fired 3 times; 2 of those are judged unnecessary. No model and no host was part of that test.
+- **Evidence.** The example hook returns the expected route on 24 of 24 synthetic cases. On 130 prompts written for other skills it fired 3 times; 2 of those are judged unnecessary. No model and no host was part of that test.
 
 ## Decided and proposed
 
@@ -138,7 +138,7 @@ Why a plain skill does not prevent this:
 
 - The model chooses whether to load a listed skill. 🌐 C8 X2 G7 A2
 - With many skills installed, hosts drop or shorten descriptions, which removes the words the model matches on. 🌐 C9 X2 A2
-- The 66 descriptions here total 15,073 characters (mean 228), measured from the frontmatter. ⚠️ At about four characters per token that is near 3,800 tokens, above 1% of a 200,000-token window. Whether a host drops any of them was not tested.
+- The 70 descriptions here total 15,999 characters (mean 229), measured from the frontmatter. ⚠️ At about four characters per token that is near 4,000 tokens, above 1% of a 200,000-token window. Whether a host drops any of them was not tested.
 
 The proposed stack for `external-research-first`, strongest layer first:
 
@@ -192,17 +192,17 @@ What stays true after all four: the reminder being in context is certain on the 
 
 | Method | False positives | False negatives | Added latency | Cost | Recommended for |
 |---|---|---|---|---|---|
-| Regex in a prompt hook | A cue word without the scenario. Measured: 3 of 118 other-skill prompts, 2 judged unnecessary | Paraphrase, other languages. Not measured | One local process. One run took 21 ms on one laptop | A reminder of about 40 words per route, only when fired | 5 skills with distinct cues and a costly miss |
+| Regex in a prompt hook | A cue word without the scenario. Measured: 3 of 130 other-skill prompts, 2 judged unnecessary | Paraphrase, other languages. Not measured | One local process. One run took 21 ms on one laptop | A reminder of about 40 words per route, only when fired | 5 skills with distinct cues and a costly miss |
 | Tool event | A harmless command that matches | The same action through another tool | One process per tool call | None | 2 action skills |
 | Session event | Fires on every resume, needed or not | None for the events it covers | Once per session | A few lines | 2 state skills |
-| Agent reads the description | A skill with similar words loads | Description dropped or shortened; model does not load 🌐 C9 X2 A2 | None | The listing itself | 36 method and format skills |
+| Agent reads the description | A skill with similar words loads | Description dropped or shortened; model does not load 🌐 C9 X2 A2 | None | The listing itself | 41 method and format skills |
 | Typed command | None | The person forgets | None | None | 11 principles |
 | Small classifier before the prompt | ⚠️ Fewer keyword errors. Not measured | ⚠️ Fewer paraphrase misses. Not measured | One model call per prompt. Claude Code allows up to 30 s by default 🌐 C6 | One model call per prompt | Not yet. See below |
-| Check after the answer | A correct answer without the marks | Marks present, content wrong | One script run; one more turn on failure | None unless it fails | The 19 skills that ship a script |
+| Check after the answer | A correct answer without the marks | Marks present, content wrong | One script run; one more turn on failure | None unless it fails | The 21 skills that ship a script check |
 
 - **Why not a classifier now.** It adds a model call to every prompt, and a shipped script here may not call a provider. 🏢 [AGENTS.md](../AGENTS.md) Claude Code has a prompt-type hook that could do it on the host side. 🌐 C6 Revisit when real prompts show regex misses that matter.
 - **Why regex leans toward firing.** A wrong reminder costs a few lines that the agent can dismiss. A missed one costs an answer built on a partial source.
-- **Limits of the measurement.** The prompts are synthetic, in English, and written by the author of the patterns. Most other-skill prompts are commands, not questions, so the 3 of 118 figure understates over-firing on real chat. A first version also fired on polite requests such as "Can you fix the typo in the heading?". The pattern now treats those as tasks, and six such prompts are in the cases. The 21 ms is one run, not a distribution.
+- **Limits of the measurement.** The prompts are synthetic, in English, and written by the author of the patterns. Most other-skill prompts are commands, not questions, so the 3 of 130 figure understates over-firing on real chat. A first version also fired on polite requests such as "Can you fix the typo in the heading?". The pattern now treats those as tasks, and six such prompts are in the cases. The 21 ms is one run, not a distribution.
 - **Negative triggers.** Each row below names where a should-not prompt belongs. Adding that as one sentence at the end of a description is the Antigravity documentation's advice for look-alike skills. 🌐 A2 No description was changed in this work.
 
 ## 5. Each skill: scenario, triggers, mechanism
@@ -251,7 +251,7 @@ The scenarios and prompts are synthetic. Each row gives the pain point as a scen
 </details>
 
 <details>
-<summary><b>Rank 4. Run setup</b>: 19 skills</summary>
+<summary><b>Rank 4. Run setup</b>: 22 skills</summary>
 
 | Skill | Scenario and pain point | Should trigger | Should not trigger (goes to) | Mechanism and detection |
 |---|---|---|---|---|
@@ -260,8 +260,11 @@ The scenarios and prompts are synthetic. Each row gives the pain point as a scen
 | [Exhaustive ExecPlan for long-running work](../skills/exhaustive-execplan-long-run/SKILL.md) | A multi-day task loses its plan at the first compaction. | “This will take several days and spends API budget; keep one plan file.” | “Answer one question about the plan file.” (none) | 🔁 Session-start reminder + skill. Session event: resume, restart or compaction. |
 | [Self-driven long-run optimization](../skills/self-driven-long-run-optimization/SKILL.md) | A model swap is adopted on one good run and regresses the next week. | “Over the next days, decide whether swapping the reranker is worth it.” | “Swap the reranker; the decision is made.” (none) | 📦 On-demand skill. The agent self-classifies from the description. |
 | [L0 autonomy driver](../skills/l0-autonomy-driver/SKILL.md) | Several lanes or pull-request stacks run in parallel, stall when nobody nudges them, and the owner becomes the bottleneck. | “Drive the docs refresh and the export-tool fix end to end and keep both lanes moving until done.” | “Fix the failing unit test in the exporter.” (none) | 📦 On-demand skill. The agent self-classifies from the description. |
+| [Dual-engine delegation](../skills/dual-engine-delegation/SKILL.md) | Two engines work on one slow export; the reasons are lost at the handoff and both edit the same branch. | “Split a profiling sweep across two engines and hand off the evidence in files.” | “Choose an effort level for one engine.” (budget-aware-routing) | 📦 On-demand skill. The agent self-classifies from the description. |
 | [Worker brief](../skills/worker-brief/SKILL.md) | A worker gets a list of steps, follows them, and misses the outcome. | “Hand the log cleanup to a subagent.” | “Do the log cleanup yourself.” (none) | 📌 Rule line + skill ✅ `lint_brief.py`. Always present; the agent self-classifies. |
 | [Host-loop guards](../skills/host-loop-guards/SKILL.md) | A viral loop checklist is pasted into hooks and the agent retries one failing command all night. | “Set up hooks so the agent stops when the same command fails twice.” | “Explain what a hook is.” (none) | 📦 On-demand skill. The agent self-classifies from the description. |
+| [Local fallback watchdog](../skills/local-fallback-watchdog/SKILL.md) | An overnight run dies at 1 a.m. and nobody knows until morning. | “Check a stale heartbeat before a local fallback can start.” | “Draft a stop hook for repeated command failures.” (host-loop-guards) | 📦 On-demand skill. The agent self-classifies from the description. |
+| [Human-agent productivity OS](../skills/human-agent-productivity-os/SKILL.md) | Every message is answered, every agent is busy, and the hard project has not moved. | “Protect three hours for my hardest task and divide the rest between me and agents.” | “Check whether I have two phases open.” (focus-routines) | 📦 On-demand skill. The agent self-classifies from the description. |
 | [Focus routines](../skills/focus-routines/SKILL.md) | Nine threads are open and none is finished. | “I have nine threads open and nothing finished; plan my week.” | “Add one item to the task list.” (none) | 📦 On-demand skill ✅ `focus_check.py`. The agent self-classifies from the description. |
 | [Best Model on the Hardest Part](../skills/principle-best-model-on-the-hardest-part/SKILL.md) | The top model tier is spent on side chores during the deep block. | `/principle-best-model-on-the-hardest-part` | “The strongest model is doing side chores during the deep block.” (focus-routines) | ⌨️ Typed command only. Explicit: a person or an index skill names it. |
 | [Busy Is Not Progress](../skills/principle-busy-is-not-progress/SKILL.md) | A day is judged by threads touched, not by the one job finished. | `/principle-busy-is-not-progress` | “I touched twelve threads today. Good day.” (focus-routines) | ⌨️ Typed command only. Explicit: a person or an index skill names it. |
@@ -310,7 +313,7 @@ The scenarios and prompts are synthetic. Each row gives the pain point as a scen
 </details>
 
 <details>
-<summary><b>Rank 7. Shape the output</b>: 13 skills</summary>
+<summary><b>Rank 7. Shape the output</b>: 14 skills</summary>
 
 | Skill | Scenario and pain point | Should trigger | Should not trigger (goes to) | Mechanism and detection |
 |---|---|---|---|---|
@@ -319,6 +322,7 @@ The scenarios and prompts are synthetic. Each row gives the pain point as a scen
 | [Scan a long answer](../skills/scan-long-answers/SKILL.md) | A long handoff arrives as one block of prose. | “Format this long handoff so a reader can scan it.” | “Give me a one-line answer.” (none) | 📦 On-demand skill. The agent self-classifies from the description. |
 | [Flow cards](../skills/flow-cards/SKILL.md) | A release process is explained in paragraphs and the parallel steps are lost. | “Show the release process as steps.” | “Compare two options in a table.” (criteria-before-choice) | 📦 On-demand skill. The agent self-classifies from the description. |
 | [Zero-context plain English](../skills/zero-context-plain-english/SKILL.md) | Bare field numbers, acronyms, and unnumbered trees leave readers without prior context guessing what items mean or whether they happen in order. | “Write a plain-English mind map of the onboarding checklist for someone with no background.” | “Run the unit tests and print the exit code.” (none) | 📌 Rule line + skill ✅ `check_zero_context.py`. Always present; the agent self-classifies. |
+| [Two-layer status widget](../skills/two-layer-status-widget/SKILL.md) | A reader on a phone must scroll through a long report to learn whether the release is blocked. | “Build one offline status tile that opens a swipeable deck.” | “Plot per-case benchmark results.” (benchmark-charts) | 📦 On-demand skill ✅ `check_widget.py`. The agent self-classifies from the description. |
 | [Page overhaul](../skills/page-overhaul/SKILL.md) | A design page grew by accretion and a newcomer cannot follow it. | “Rebuild this long design page so a newcomer can follow it in order.” | “Fix a broken link on the page.” (none) | 📦 On-demand skill ✅ `check_page.py`. The agent self-classifies from the description. |
 | [Paper-style Page](../skills/paper-style-page/SKILL.md) | A research Page stacks cards and nobody reaches the finding. | “Build a Page that reports the research results.” | “Give the results as a short chat reply.” (outcome-first-updates) | 📦 On-demand skill ✅ `check_page.py`. The agent self-classifies from the description. |
 | [Explain a code change](../skills/explain-a-code-change/SKILL.md) | Reviewers who have not read the diff get a wall of file names. | “Explain this refactor to reviewers who have not read the diff.” | “Review this diff.” (proof-before-review) | 📦 On-demand skill ✅ `check_artifact.py`. The agent self-classifies from the description. |
@@ -340,7 +344,7 @@ The scenarios and prompts are synthetic. Each row gives the pain point as a scen
 </details>
 
 <details>
-<summary><b>Host mapping for each skill</b>: 66 rows</summary>
+<summary><b>Host mapping for each skill</b>: 70 rows</summary>
 
 Cell words follow the mechanism table in section 2. "+ gate" means the skill's own script check, run from a shell. "flag gap" and "flag not found" are explained under Findings.
 
@@ -368,8 +372,11 @@ Cell words follow the mechanism table in section 2. "+ gate" means the skill's o
 | `exhaustive-execplan-long-run` | session hook + skill | session hook + skill | rule + skill | session hook + skill | skill by name |
 | `self-driven-long-run-optimization` | skill | skill | skill | skill | skill by name |
 | `l0-autonomy-driver` | skill | skill | skill | skill | skill by name |
+| `dual-engine-delegation` | skill | skill | skill | skill | skill by name |
 | `worker-brief` | rule + skill + gate | rule + skill + gate | rule + skill + gate | rule + skill + gate | skill by name |
 | `host-loop-guards` | skill | skill | skill | skill | skill by name |
+| `local-fallback-watchdog` | skill | skill | skill | skill | skill by name |
+| `human-agent-productivity-os` | skill | skill | skill | skill | skill by name |
 | `focus-routines` | skill + gate | skill + gate | skill + gate | skill + gate | skill by name |
 | `principle-best-model-on-the-hardest-part` | /name only | $name (flag gap) | /name only | /name (flag not found) | skill by name |
 | `principle-busy-is-not-progress` | /name only | $name (flag gap) | /name only | /name (flag not found) | skill by name |
@@ -403,6 +410,7 @@ Cell words follow the mechanism table in section 2. "+ gate" means the skill's o
 | `scan-long-answers` | skill | skill | skill | skill | skill by name |
 | `flow-cards` | skill | skill | skill | skill | skill by name |
 | `zero-context-plain-english` | rule + skill + gate | rule + skill + gate | rule + skill + gate | rule + skill + gate | skill by name |
+| `two-layer-status-widget` | skill + gate | skill + gate | skill + gate | skill + gate | skill by name |
 | `page-overhaul` | skill + gate | skill + gate | skill + gate | skill + gate | skill by name |
 | `paper-style-page` | skill + gate | skill + gate | skill + gate | skill + gate | skill by name |
 | `explain-a-code-change` | skill + gate | skill + gate | skill + gate | skill + gate | skill by name |
@@ -417,7 +425,7 @@ Cell words follow the mechanism table in section 2. "+ gate" means the skill's o
 
 ## 6. Eval set
 
-All 146 prompts are in 🏢 [routing_cases.json](../examples/hooks/routing_cases.json): a should-trigger and a should-not-trigger prompt for each skill, plus 14 more for the hook routes. They are illustrative and synthetic. The 24 below carry an exact expectation for the hook, checked by 🏢 [the test](../tests/test_example_hooks.py).
+All 154 prompts are in 🏢 [routing_cases.json](../examples/hooks/routing_cases.json): a should-trigger and a should-not-trigger prompt for each skill, plus 14 more for the hook routes. They are illustrative and synthetic. The 24 below carry an exact expectation for the hook, checked by 🏢 [the test](../tests/test_example_hooks.py).
 
 <details>
 <summary><b>Hook cases</b>: 24 prompts with the expected reminder</summary>
@@ -451,9 +459,9 @@ All 146 prompts are in 🏢 [routing_cases.json](../examples/hooks/routing_cases
 
 </details>
 
-Reproduce: `python3 examples/hooks/route_prompt.py --eval examples/hooks/routing_cases.json`. It prints `24 hook cases checked; 0 mismatches` and `3 of 118 prompts written for other skills also got a reminder`.
+Reproduce: `python3 examples/hooks/route_prompt.py --eval examples/hooks/routing_cases.json`. It prints `24 hook cases checked; 0 mismatches` and `3 of 130 prompts written for other skills also got a reminder`.
 
-The other 118 prompts say which skill a model should load. No model was run on them, so they are a prepared set, not a result.
+The other 130 prompts say which skill a model should load. No model was run on them, so they are a prepared set, not a result.
 
 ## Findings in this repository
 
@@ -484,7 +492,7 @@ The other 118 prompts say which skill a model should load. No model was run on t
 
 1. Owner reviews this branch. Done when the rank order and the mechanism per skill are accepted or edited.
 2. One host trial of the example hook on a throwaway project. Done when 10 prompts from the eval set are logged with the reminder seen or not seen.
-3. Run the 118 unscored prompts on one host. Done when each has the skill the model loaded next to the expected one.
+3. Run the 130 unscored prompts on one host. Done when each has the skill the model loaded next to the expected one.
 4. Decide on the after-check only after step 2 shows how often the model ignores the reminder.
 
 ## Sources

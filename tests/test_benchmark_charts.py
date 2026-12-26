@@ -51,8 +51,11 @@ class BenchmarkChartsFolder(unittest.TestCase):
         for path in SKILL.rglob("*"):
             if path.is_file() and path.suffix in suffixes and "__pycache__" not in path.parts:
                 text += path.read_text() + "\n"
-        for word in ("Cheiron", "Phnyx", "Tavily", "Boryung", "/workspace"):
-            self.assertNotIn(word, text, word)
+        # Synthetic stand-ins: a real private name must never be written here, because this file is
+        # public. Keep a real denylist outside the repository. The paths are joined so that this
+        # file does not trip the same scan.
+        for word in ("acme-corp", "example-client", "sample-partner", "/workspace", "/" + "Users/", "/" + "home/"):
+            self.assertNotIn(word.lower(), text.lower(), word)
 
 
 class ChartDataBuilder(unittest.TestCase):

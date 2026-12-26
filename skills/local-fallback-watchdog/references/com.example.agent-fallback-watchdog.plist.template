@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Opt-in template. Nothing installs it. launchd does not expand variables: replace
+     __HOME__ and __SKILL_DIR__ with absolute paths and __EXPIRES_AT__ with a number, read
+     the result, then decide whether to load it.
+     It starts in dry-run mode and only prints decisions. -->
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>com.example.agent-fallback-watchdog</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/bin/bash</string>
+    <string>__SKILL_DIR__/scripts/fallback_watchdog.sh</string>
+    <string>--dry-run</string>
+    <string>--respect-heartbeat</string>
+    <string>--state-dir</string>
+    <string>__HOME__/.local/state/agent-fallback</string>
+    <string>--stale-minutes</string>
+    <string>35</string>
+    <!-- Set the end time, in epoch seconds, before you switch from dry run to run. The script
+         rejects anything that is not a number, so an unreplaced placeholder starts nothing. -->
+    <string>--expires-at</string>
+    <string>__EXPIRES_AT__</string>
+  </array>
+  <key>EnvironmentVariables</key>
+  <dict><key>PATH</key><string>/usr/local/bin:/opt/homebrew/bin:/usr/bin:/bin</string></dict>
+  <key>StartInterval</key><integer>300</integer>
+  <key>RunAtLoad</key><false/>
+  <key>ExitTimeOut</key><integer>30</integer>
+  <key>StandardOutPath</key><string>__HOME__/.local/state/agent-fallback/launchd.log</string>
+  <key>StandardErrorPath</key><string>__HOME__/.local/state/agent-fallback/launchd.log</string>
+</dict>
+</plist>

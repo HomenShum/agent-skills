@@ -15,7 +15,7 @@ import argparse
 import json
 import sys
 from pathlib import Path
-from typing import Any
+from typing import Any, Union
 
 SCHEMA_VERSION = "1.0.0"
 NOT_MEASURED_DISPLAY = "not measured"
@@ -25,7 +25,7 @@ SUMS_NOTE = (
     "cases and must not be used as the headline score."
 )
 
-Number = int | float
+Number = Union[int, float]
 
 
 class ValidationError(Exception):

@@ -869,6 +869,50 @@
    "expect": "skip",
    "instead": "none",
    "prompt": "Fix the failing unit test in the exporter."
+  },
+  {
+   "skill": "dual-engine-delegation",
+   "expect": "trigger",
+   "prompt": "Split a profiling sweep across two engines and hand off the evidence in files."
+  },
+  {
+   "skill": "dual-engine-delegation",
+   "expect": "skip",
+   "instead": "budget-aware-routing",
+   "prompt": "Choose an effort level for one engine."
+  },
+  {
+   "skill": "local-fallback-watchdog",
+   "expect": "trigger",
+   "prompt": "Check a stale heartbeat before a local fallback can start."
+  },
+  {
+   "skill": "local-fallback-watchdog",
+   "expect": "skip",
+   "instead": "host-loop-guards",
+   "prompt": "Draft a stop hook for repeated command failures."
+  },
+  {
+   "skill": "two-layer-status-widget",
+   "expect": "trigger",
+   "prompt": "Build one offline status tile that opens a swipeable deck."
+  },
+  {
+   "skill": "two-layer-status-widget",
+   "expect": "skip",
+   "instead": "benchmark-charts",
+   "prompt": "Plot per-case benchmark results."
+  },
+  {
+   "skill": "human-agent-productivity-os",
+   "expect": "trigger",
+   "prompt": "Protect three hours for my hardest task and divide the rest between me and agents."
+  },
+  {
+   "skill": "human-agent-productivity-os",
+   "expect": "skip",
+   "instead": "focus-routines",
+   "prompt": "Check whether I have two phases open."
   }
  ]
 }
