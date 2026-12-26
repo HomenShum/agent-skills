@@ -1,0 +1,2 @@
+# runners: one absolute path per line
+bin/runner_primary.sh

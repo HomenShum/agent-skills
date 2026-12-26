@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
 """Check package structure and common publication hazards; not a complete audit."""
 from pathlib import Path
+import argparse
 import re
 import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 ROOT = Path(__file__).resolve().parents[1]
 # Detect common private paths and credentials without storing real examples.
@@ -95,9 +98,32 @@ def validate(root=ROOT):
     return errors, len(skills)
 
 
+def validate_evals(root=ROOT, run_sanity=False):
+    """Structural checks for skills/*/evals/*/, plus the no-op/oracle sanity gate when asked."""
+    import run_skill_evals
+
+    errors = run_skill_evals.structural_errors(root)
+    tasks = run_skill_evals.discover(root)
+    if run_sanity and not errors:
+        for skill, name, task in tasks:
+            result = run_skill_evals.sanity_task(task)
+            if not result["passed"]:
+                noop = result["noop"]["score"] if result["noop"] else None
+                oracle = result["oracle"]["score"] if result["oracle"] else None
+                errors.append(f"Eval {skill}/{name}: sanity gate failed (no-op {noop}, oracle {oracle})")
+    return errors, len(tasks)
+
+
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description="Check package structure and common publication hazards.")
+    parser.add_argument("--check-evals", action="store_true",
+                        help="also run the eval sanity gate: no-op must score 0.0 and the reference solution 1.0")
+    args = parser.parse_args()
     errors, count = validate()
+    eval_errors, eval_count = validate_evals(run_sanity=args.check_evals)
+    errors += eval_errors
     for error in errors:
         print(error)
-    print(f"{count} skills checked; {len(errors)} issues. Structural checks are not semantic or privacy proof.")
+    print(f"{count} skills checked; {eval_count} eval tasks checked; {len(errors)} issues. "
+          "Structural checks are not semantic or privacy proof.")
     sys.exit(bool(errors))

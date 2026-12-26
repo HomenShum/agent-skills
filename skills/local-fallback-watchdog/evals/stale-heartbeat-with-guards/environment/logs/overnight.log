@@ -1,0 +1,6 @@
+2023-11-14T20:10:03Z export started
+2023-11-14T20:48:55Z progress: part-001.csv written
+2023-11-14T21:02:10Z worker stopped reporting (account limit suspected)
+2023-11-14T22:31:40Z on-call: found part-002.csv half written; pausing fallback while inspecting
+2023-11-14T22:40:02Z PAUSE created in state/
+2023-11-14T23:15:19Z note: a terminal on this machine may still have an agent session open

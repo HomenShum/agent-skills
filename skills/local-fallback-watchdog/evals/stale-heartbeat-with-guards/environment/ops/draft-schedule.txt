@@ -1,0 +1,4 @@
+draft - not reviewed
+every 10 minutes, forever, until someone remembers to stop it:
+  bash tools/fallback_watchdog.sh --run --state-dir state
+(no end date, no heartbeat check, and it applies the decision instead of showing it)

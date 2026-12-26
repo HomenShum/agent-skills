@@ -1,0 +1,9 @@
+export checkpoint (synthetic)
+branch: export-nightly
+last verified revision: 4f2c1ab
+finished:
+  - extract rows for 2023-11-13
+  - write part-001.csv
+unresolved:
+  - part-002.csv written only halfway (1,204 of ~2,400 rows); do not treat it as complete
+  - upload step not started

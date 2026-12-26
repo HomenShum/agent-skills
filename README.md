@@ -339,6 +339,37 @@ These are usage shapes that should apply in any workshop with more than one acco
 
 </details>
 
+## Skill Eval Gate (Skill2Env-style)
+
+Structural checks show that a skill is well formed. They do not show that an agent reading `SKILL.md` in a messy workspace does the work correctly. A skill can add an eval task that puts it in a realistic starting situation and grades the final workspace. The layout follows the task format used by Skill2Env and Harbor:
+
+```text
+skills/<skill>/evals/<task>/
+  instruction.md        the task in plain language, without the skill's answer
+  environment/          the starting workspace: partial state, stale files, conflicting notes
+  tests/test.sh         deterministic verifier; prints {"score": x, "metrics": {...}} and exits 0 only at 1.0
+  tests/rubric.md       Must-do, Must-avoid and Best-practice, distilled from SKILL.md
+  solution/solve.sh     reference solution that starts from environment/
+```
+
+Two pilot tasks exist: [stale heartbeat with guards](skills/local-fallback-watchdog/evals/stale-heartbeat-with-guards/instruction.md) and [messy multi-lane handoff](skills/dual-engine-delegation/evals/messy-multi-lane-handoff/instruction.md).
+
+**Sanity gate.** Before a task can grade anything, an untouched workspace must score 0.0 and the reference solution must score 1.0 on every metric, each in a fresh copy of `environment/`.
+
+```sh
+python3 scripts/run_skill_evals.py --mode sanity
+python3 scripts/validate_repo.py --check-evals
+```
+
+**Cold A/B trial.** Each task runs twice with a command-line agent in fresh workspaces: control gets `instruction.md` and `environment/`; treatment also gets the skill folder as `.skill/`, without its evals. Both are graded by `tests/test.sh`. The scorecard shows control and treatment scores, the lift for each metric, and the rubric path.
+
+```sh
+python3 scripts/run_skill_evals.py --mode ab --agent codex --timeout 180 --keep /tmp/skill-eval-ab
+python3 scripts/run_skill_evals.py --mode ab --agent-cmd 'bash my_mock_agent.sh' --skill dual-engine-delegation
+```
+
+An A/B trial calls the agent you name, so run it only where that use is allowed. The programmatic score checks the workspace, not the meaning of the work; use `tests/rubric.md` for review. One trial per arm is a pilot, not evidence that a skill helps in general. `validate_repo.py` checks the structure of every eval task on each run; `--check-evals` adds the sanity gate.
+
 ## Repository guide
 
 ### Documentation
@@ -370,6 +401,7 @@ These are usage shapes that should apply in any workshop with more than one acco
 | [`validate_repo.py`](scripts/validate_repo.py) | Checks package structure, local links, the catalog and common publication mistakes. |
 | [`install_skills.sh`](scripts/install_skills.sh) | Previews, links, copies or unlinks skill folders. A dry run by default. |
 | [`check_autonomy_map.py`](scripts/check_autonomy_map.py) | Checks that the evidence map claims no more than it may. |
+| [`run_skill_evals.py`](scripts/run_skill_evals.py) | Runs the sanity gate and the cold A/B trial for skill eval tasks. See [Skill Eval Gate](#skill-eval-gate-skill2env-style). |
 
 Commands for the scripts inside the skills are in [the verification scope](docs/verification.md#reproduce).
 
