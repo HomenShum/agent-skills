@@ -38,14 +38,15 @@ Do not signal state by color alone. The words must carry it.
 
 ## 3. Write the report cards
 
-One takeaway per card. The default four are enough for most reports:
+One lane or item per card. Write every card as **Antecedent → Action → Advancement**, following [the card schema](references/card-schema.md):
 
-1. **Outcome:** what changed?
-2. **Evidence:** what supports it?
-3. **Exceptions:** what failed or is unknown?
-4. **Decision:** who does what next, and by when?
+1. **Antecedent — What happened & why:** the trigger or starting condition.
+2. **Action — What was done:** the response to it.
+3. **Advancement — What changed & what's next:** the result and the next step.
 
-Use a heading that states the takeaway, at most one large number, and two or three short sentences. Add or remove a card together with its progress pip.
+Record causation, not just completed tasks. Do not invent causes or results; mark unknowns. The default four cards cover outcome, evidence, exceptions and decision, and each still uses all three sections.
+
+Use a heading that states the takeaway and at most one large number. Keep each section to one or two short sentences. Stack the sections vertically so a reader can copy one card onto a handwritten journal page. Add or remove a card together with its progress pip. See [the worked example](examples/worked.md).
 
 ## 4. Keep navigation and accessibility
 
@@ -64,7 +65,7 @@ The template already handles these. Keep them when you restyle it:
 python3 scripts/check_widget.py path/to/widget.html
 ```
 
-It checks both layers, labels, keyboard and touch handlers, the source time, outside resources, unsafe rendering, and private file paths. Exit 0 means no structural defect, 1 lists the defects, 2 means the file could not be read.
+It checks both layers, the three ordered report-card sections, labels, keyboard and touch handlers, the source time, outside resources, unsafe rendering, and private file paths. Exit 0 means no structural defect, 1 lists the defects, 2 means the file could not be read.
 
 Then open the file yourself:
 

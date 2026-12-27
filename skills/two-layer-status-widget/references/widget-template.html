@@ -43,14 +43,22 @@
   .bar button { min-width: 44px; min-height: 44px; padding: 0 14px; border-radius: 22px; background: #ffffff24; }
   .bar button[aria-disabled="true"] { opacity: .45; cursor: default; }
   .cards { flex: 1; min-height: 0; margin: 12px 0; touch-action: pan-y; }
-  .card { display: flex; flex-direction: column; height: 100%; overflow-y: auto; padding: 28px 24px; border-radius: var(--radius); background: #22306b; animation: arrive .28s ease-out; }
+  .card { display: flex; flex-direction: column; height: 100%; overflow-y: auto; padding: 20px 22px; border-radius: var(--radius); background: #22306b; animation: arrive .28s ease-out; }
   .card[hidden] { display: none; }
   .card:nth-child(2) { background: #14523a; }
   .card:nth-child(3) { background: #6b2a1c; }
   .card:nth-child(4) { background: #4d2368; }
   .card h2 { margin: 0 0 12px; font-size: 1.75rem; line-height: 1.2; overflow-wrap: anywhere; }
   .card .kicker { margin: 0 0 4px; font-size: .875rem; font-weight: 600; }
-  .card .big { margin: 0; font-size: 4rem; line-height: 1.1; font-weight: 800; }
+  .card .big { margin: 0; font-size: 3rem; line-height: 1.1; font-weight: 800; }
+  /* EDIT: every card reads top to bottom as Antecedent → Action → Advancement. */
+  .card > * { flex-shrink: 0; }
+  .journal { display: flex; flex-direction: column; }
+  .phase { padding: 12px 0; border-top: 1px solid #ffffff40; overflow-wrap: anywhere; }
+  .phase h3 { margin: 0; font-size: 1.05rem; line-height: 1.3; }
+  .phase .phase-label { margin: 0 0 6px; font-size: .8125rem; color: #e1e5ef; }
+  .phase p { margin: 0; }
+  .phase .action { margin-top: 10px; }
   .card .action { margin-top: auto; padding: 14px 16px; border-radius: 16px; background: #0005; }
   .card .action b { display: block; }
   @keyframes arrive { from { opacity: 0; transform: translateX(var(--from, 24px)); } }
@@ -87,7 +95,7 @@
   <!-- EDIT or remove: the page the tile stays on top of. -->
   <section class="context">
     <h1>What this covers</h1>
-    <p>Twenty synthetic checks on a made-up export tool. Tap the tile for the outcome, the evidence, the exceptions and the decision.</p>
+    <p>Twenty synthetic checks on a made-up export tool. Tap the tile to see what happened and why, what was done, and what changed and what's next.</p>
     <p>This file is a snapshot. The age beside the time is computed when you open it. The numbers change only when somebody replaces the file.</p>
   </section>
 </main>
@@ -102,31 +110,95 @@
     </nav>
     <div class="bar"><span data-count role="status"></span><button type="button" data-close>Close</button></div>
 
-    <!-- EDIT: one takeaway per card. Add or remove a card together with its pip. -->
+    <!-- EDIT: one takeaway per card. Keep Antecedent → Action → Advancement in every card. Add or remove a card together with its pip. -->
     <div class="cards">
       <section class="card" data-card id="outcome" aria-labelledby="outcome-title">
         <p class="kicker">Outcome</p>
         <p class="big">18 of 20</p>
         <h2 id="outcome-title">Two checks still block the release</h2>
-        <p>Yesterday six checks were blocked. Four were fixed overnight.</p>
+        <div class="journal">
+          <div class="phase" data-phase="antecedent">
+            <h3>Antecedent</h3>
+            <p class="phase-label">What happened &amp; why</p>
+            <p>Yesterday six checks were blocked, so the release was on hold.</p>
+          </div>
+          <div class="phase" data-phase="action">
+            <h3>Action</h3>
+            <p class="phase-label">What was done</p>
+            <p>Four of the six blocked checks were fixed overnight.</p>
+          </div>
+          <div class="phase" data-phase="advancement">
+            <h3>Advancement</h3>
+            <p class="phase-label">What changed &amp; what's next</p>
+            <p>18 of 20 checks now pass, and two checks still block the release. The release stays on hold until both are clear.</p>
+          </div>
+        </div>
       </section>
       <section class="card" data-card id="evidence" aria-labelledby="evidence-title" hidden>
         <p class="kicker">Evidence</p>
         <p class="big">18</p>
         <h2 id="evidence-title">Passed on the named revision</h2>
-        <p>All 18 ran on the synthetic revision <code>example-candidate</code>. Each one has a saved result.</p>
+        <div class="journal">
+          <div class="phase" data-phase="antecedent">
+            <h3>Antecedent</h3>
+            <p class="phase-label">What happened &amp; why</p>
+            <p>Before the 10:00 call, the release owner needs to know which results apply to the candidate revision.</p>
+          </div>
+          <div class="phase" data-phase="action">
+            <h3>Action</h3>
+            <p class="phase-label">What was done</p>
+            <p>The checks ran on the synthetic revision <code>example-candidate</code>, and each passing check has a saved result.</p>
+          </div>
+          <div class="phase" data-phase="advancement">
+            <h3>Advancement</h3>
+            <p class="phase-label">What changed &amp; what's next</p>
+            <p>All 18 passing results apply to <code>example-candidate</code>. The two remaining checks still need results before release.</p>
+          </div>
+        </div>
       </section>
       <section class="card" data-card id="exceptions" aria-labelledby="exceptions-title" hidden>
         <p class="kicker">Exceptions</p>
         <p class="big">1 + 1</p>
         <h2 id="exceptions-title">One failed, one has no result</h2>
-        <p>The export test dropped a column. The phone check did not run, so its result is unknown, not passed.</p>
+        <div class="journal">
+          <div class="phase" data-phase="antecedent">
+            <h3>Antecedent</h3>
+            <p class="phase-label">What happened &amp; why</p>
+            <p>The export test dropped a column. The phone check did not run, so its result is unknown, not passed.</p>
+          </div>
+          <div class="phase" data-phase="action">
+            <h3>Action</h3>
+            <p class="phase-label">What was done</p>
+            <p>An export fix was prepared. The phone check has not run because it needs a person with a phone.</p>
+          </div>
+          <div class="phase" data-phase="advancement">
+            <h3>Advancement</h3>
+            <p class="phase-label">What changed &amp; what's next</p>
+            <p>One check failed and one has no result. Next, run the export test on the fix, then the phone check.</p>
+          </div>
+        </div>
       </section>
       <section class="card" data-card id="decision" aria-labelledby="decision-title" hidden>
         <p class="kicker">Decision</p>
         <h2 id="decision-title">Hold the release until both are clear</h2>
-        <p>The export fix is ready to test. The phone check needs a person with a phone.</p>
-        <p class="action"><b>Release owner, today</b>Run the export test on the fix, then the phone check.</p>
+        <div class="journal">
+          <div class="phase" data-phase="antecedent">
+            <h3>Antecedent</h3>
+            <p class="phase-label">What happened &amp; why</p>
+            <p>One export check failed and one phone check has no result, so the release cannot be confirmed.</p>
+          </div>
+          <div class="phase" data-phase="action">
+            <h3>Action</h3>
+            <p class="phase-label">What was done</p>
+            <p>The export fix was prepared and is ready to test.</p>
+          </div>
+          <div class="phase" data-phase="advancement">
+            <h3>Advancement</h3>
+            <p class="phase-label">What changed &amp; what's next</p>
+            <p>The release remains on hold until both checks are clear.</p>
+            <p class="action"><b>Release owner, today</b>Run the export test on the fix, then the phone check.</p>
+          </div>
+        </div>
       </section>
     </div>
 
