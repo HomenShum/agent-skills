@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 import datetime as _dt
+import hashlib
 import json
 import re
 import subprocess
@@ -90,7 +91,7 @@ def _categories(raw, findings):
 
 
 
-def check(record: dict, base: Path | None = None) -> dict:
+def check(record: dict, base: Path | None = None, *, release_required: bool = False) -> dict:
     """Return {'verdict', 'tier', 'findings'} for one gate record.
 
     base is the folder local evidence pointers resolve against; when it is
@@ -99,12 +100,139 @@ def check(record: dict, base: Path | None = None) -> dict:
     findings: list[str] = []
     if not isinstance(record, dict):
         return {"verdict": BLOCKED, "tier": None, "findings": ["record is not a JSON object"]}
+    release_mode = release_required or "release" in record
+    if release_mode:
+        review = record.get("review")
+        evidence = review.get("evidence") if isinstance(review, dict) else None
+        try:
+            if base is None or not _nonempty(evidence) or not (base / evidence).resolve().is_relative_to(base.resolve()):
+                raise ValueError("local reviewer evidence must stay inside the packet")
+        except (OSError, ValueError, RuntimeError) as error:
+            return {"verdict": BLOCKED, "tier": record.get("tier"), "findings": [f"release: {error}"]}
     try:
         result = _decide(record, base, findings)
-    except (TypeError, AttributeError, KeyError, ValueError) as error:
+    except (TypeError, AttributeError, KeyError, ValueError, OSError) as error:
         findings.append(f"malformed record: {error}")
         result = {"verdict": BLOCKED, "tier": record.get("tier"), "findings": findings}
+    if release_mode:
+        if result["verdict"] == ACT:
+            failed = _release_checks(record, base, result["findings"])
+            if result["findings"]:
+                result["verdict"] = BLOCKED
+            elif failed:
+                result["verdict"] = REVERT
+                result["findings"].append("release: exact landed verification failed; recorded rollback scope requires host recheck")
+        # Never apply legacy post-action authority to an unbound release.
+        return result
     return _after(record, result["verdict"], result["tier"], result["findings"])
+
+
+# Release is an explicitly selected, narrow additional gate. It consumes a
+# freshly captured evidence record; it cannot inspect provider settings, attest
+# authorship, authorize an action or guarantee the destination has not moved.
+FULL_SHA = re.compile(r"[0-9a-f]{40}")
+DIGEST = re.compile(r"[0-9a-f]{64}")
+RELEASE_KEYS = {
+    "kind", "destination", "visibility", "authorization_evidence",
+    "base", "observed_base", "observed_head", "candidate_tree", "ref_evidence",
+    "trigger_inventory_complete", "automatic_effect", "trigger_evidence",
+    "max_incremental_cents", "approved_cap_cents", "cost_evidence",
+    "private_material", "privacy_evidence", "review_sha256",
+}
+
+
+def _release_checks(record, base, findings):
+    r = record.get("release")
+    if type(record.get("tier")) is not int or record.get("tier") != 1:
+        findings.append("release: requires recorded tier 1 review, not tier 0")
+    after = record.get("post_verify") is not None
+    expected_keys = RELEASE_KEYS | ({"landed"} if after else set())
+    if not isinstance(r, dict) or set(r) != expected_keys:
+        findings.append("release: missing or unexpected release fields; use documented record")
+        return
+    if (r["kind"], r["visibility"]) not in (
+        ("public-docs", "public"), ("owner-private-static", "owner-only")
+    ):
+        findings.append("release: unsupported release kind/visibility")
+    for name in ("destination", "authorization_evidence", "ref_evidence", "trigger_evidence",
+                 "cost_evidence", "privacy_evidence"):
+        if not _nonempty(r[name]) or "\n" in r[name] or "\r" in r[name]:
+            findings.append(f"release.{name}: missing/invalid evidence or destination")
+    for name, value in (("tip", record.get("tip")), *((k, r[k]) for k in
+                          ("base", "observed_base", "observed_head", "candidate_tree"))):
+        if not isinstance(value, str) or not FULL_SHA.fullmatch(value):
+            findings.append(f"release.{name}: full 40-character SHA required")
+    if r["base"] != r["observed_base"] or record.get("tip") != r["observed_head"]:
+        findings.append("release: base or head moved; re-review the new composition")
+    if r["trigger_inventory_complete"] is not True or r["automatic_effect"] != "verified-non-mutating":
+        findings.append("release: automatic CI/provider effects unknown or mutating; manual gate required")
+    costs = (r["max_incremental_cents"], r["approved_cap_cents"])
+    if any(type(c) is not int or c < 0 for c in costs) or costs[0] > costs[1]:
+        findings.append("release: unknown, invalid or over-cap total incremental cost")
+    if r["private_material"] != "verified-none":
+        findings.append("release: private material present or not cleared")
+    failed = False
+    if after:
+        landed = r["landed"]
+        if not isinstance(landed, dict) or set(landed) != {
+            "revision", "observed_revision", "tree", "destination", "visibility", "evidence", "rollback"
+        }:
+            findings.append("release: post-action readback needs landed revision/tree/scope evidence")
+        else:
+            revision = landed["revision"]
+            if not isinstance(revision, str) or not FULL_SHA.fullmatch(revision) or not _nonempty(landed["evidence"]):
+                findings.append("release: actual landed revision and readback evidence required")
+            if revision != landed["observed_revision"]:
+                findings.append("release: landed destination has moved; manual incident review required")
+            if any(landed[k] != r[v] for k, v in (("tree", "candidate_tree"), ("destination", "destination"), ("visibility", "visibility"))):
+                findings.append("release: landed tree/scope differs from reviewed release")
+            post = record["post_verify"]
+            for i, item in enumerate(post if isinstance(post, list) else [post]):
+                if not isinstance(item, dict) or not _nonempty(item.get("command")) or not _nonempty(item.get("observed")) or type(item.get("exit_code")) is not int or item.get("revision") != revision:
+                    findings.append(f"release.post_verify[{i}]: malformed or not bound to landed revision")
+                elif item["exit_code"] != 0:
+                    failed = True
+            if isinstance(post, list) and not post:
+                findings.append("release: no landed checks recorded")
+            rollback = landed["rollback"]
+            if failed or rollback is not None:
+                expected = {"authorized", "revision", "tree", "destination", "visibility", "action", "evidence"}
+                if (not isinstance(rollback, dict) or set(rollback) != expected
+                        or rollback["authorized"] is not True or not _nonempty(rollback["evidence"])
+                        or rollback["action"] != record.get("revert")
+                        or any(rollback[k] != landed[k] for k in ("revision", "tree", "destination", "visibility"))):
+                    findings.append("release: exact rollback scope/authorization evidence missing or inconsistent; manual incident review required")
+    # A prior review of a tip alone is not review of the composition or scope.
+    # Require exact, hash-bound local reviewer output with one of each line.
+    if not isinstance(r["review_sha256"], str) or not DIGEST.fullmatch(r["review_sha256"]):
+        findings.append("release: exact reviewer evidence SHA256 required")
+    review = record.get("review")
+    if base is None or not isinstance(review, dict) or not _nonempty(review.get("evidence")):
+        findings.append("release: local independent review evidence required")
+        return
+    try:
+        path = (base / review["evidence"]).resolve()
+        # Release receipts are intentionally scoped to their evidence folder.
+        if not path.is_relative_to(base.resolve()) or not path.is_file():
+            raise ValueError("review evidence outside packet or missing")
+        data = path.read_bytes()
+        if hashlib.sha256(data).hexdigest() != r["review_sha256"]:
+            findings.append("release: reviewer evidence hash differs")
+        lines = [line.strip() for line in data.decode("utf-8").splitlines() if line.strip()]
+        fields = {
+            "Reviewed revision:": record.get("tip"),
+            "Reviewed release base:": r["base"],
+            "Reviewed release tree:": r["candidate_tree"],
+            "Reviewed release destination:": r["destination"],
+            "Reviewed release visibility:": r["visibility"],
+        }
+        for prefix, value in fields.items():
+            matching = [line for line in lines if line.lower().startswith(prefix.lower())]
+            if matching != [f"{prefix} {value}"]:
+                findings.append(f"release: reviewer output must bind exactly one {prefix} value")
+    except (OSError, ValueError, TypeError) as error:
+        findings.append(f"release: cannot verify reviewer file: {error}")
+    return failed
 
 
 def _decide(record: dict, base, findings) -> dict:
@@ -260,6 +388,7 @@ def _rerun(record, result, cwd) -> None:
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("record", type=Path, help="gate record JSON")
+    parser.add_argument("--release", action="store_true", help="require bounded release evidence")
     parser.add_argument("--log", type=Path, help="append a row to this decisions TSV")
     parser.add_argument("--rerun", action="store_true",
                         help="rerun each recorded check command in --cwd and require exit 0")
@@ -270,8 +399,11 @@ def main(argv=None) -> int:
     except (OSError, ValueError) as error:
         print(f"blocked: cannot read record: {error}")
         return EXIT[BLOCKED]
-    result = check(record, base=args.record.resolve().parent)
+    result = check(record, base=args.record.resolve().parent, release_required=args.release)
     if args.rerun:
+        if args.release or (isinstance(record, dict) and "release" in record):
+            print("blocked: release mode records existing evidence; --rerun is not supported")
+            return EXIT[BLOCKED]
         _rerun(record, result, args.cwd)
     if args.log:
         log_row(args.log, record, result)
