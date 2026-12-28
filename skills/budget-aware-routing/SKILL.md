@@ -8,7 +8,8 @@ description: "Use when choosing a model and reasoning effort for a task, or when
 Choose the model and the effort together for this task. A model name written in a skill is not proof that an account can run it today.
 
 - This turn, read supported models and efforts from the host or account's sanctioned capability or usage surface. If you cannot, say that freshness is unknown. Treat the examples below as illustrations, not a catalog.
-- Read shared capacity: session, all-model, and model-specific caps that draw on one account. Leave a context reserve and a usage reserve for a verify pass and a handoff note.
+- Only route among accounts explicitly authorized for the project and purpose; keep personal and employer account pools, artifacts and usage ledgers separate. Bind quota observations to the verified account identity; after an identity change, clear old usage and reset readings before routing, and treat current capacity as unknown until a fresh read. A fallback must satisfy the same scope, billing and approval gates as the first launch.
+- Read shared capacity: session, all-model, and model-specific caps that draw on one account. Record the next reset for each window. An unknown reset adds no capacity. For several lanes, use the reset rules in `dual-engine-delegation`. Leave a context reserve and a usage reserve for a verify pass and a handoff note.
 - Note the task, the risk, the acceptance criteria, any inherited knobs (record them; do not silently drop them), and any explicit user choice.
 - Pick a model and an effort that the fresh read lists and that the remaining capacity can cover. Report the host, a generic account class, the model, the effort, and which source you read.
 - There is no fixed planner lane, worker lane, boss lane, or cheap lane. A temporary split can still help: one outcome owner, clear inputs, acceptance criteria, an artifact boundary, and stop conditions. Borrowed planner or worker seats do not inherit auto-delegation or a permanent hierarchy. A smaller listed model is a fit when the inputs and the verifier are already clear. It is not the default because it is cheaper. A dated private config may hold account-specific pins. This public skill does not, and it does not publish a banned-model list.
@@ -19,5 +20,7 @@ Choose the model and the effort together for this task. A model name written in 
 - Spend personal budget only when the owner asked. A plan or a matrix is not permission. Do not start a paid comparison unless the owner asked. List-price arithmetic is not remaining capacity and not an invoice.
 - When you report cost, keep three classes separate: included subscription allocation, overage or hybrid dollars confirmed by a supported billing or usage source, and list-price hypotheticals. A billed API path does not always mean the user supplied an API key. Check the configured path, or say you could not.
 - Escalate after a diagnosed capability gap, not after every failed attempt. Repeated tool or environment errors need repair, not automatically a larger model. A dependency failure blocks dependent work.
+
+For staged work across two subscription accounts (scan, build, review, final gate), see [tiered routing](references/tiered-routing.md).
 
 Use [the example](examples/worked.md). This repository supplies a routing method, not a live scheduler, a model lock, or a spend limiter.

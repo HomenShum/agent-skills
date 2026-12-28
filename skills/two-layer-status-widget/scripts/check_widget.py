@@ -73,6 +73,17 @@ def addresses(name, value):
     return re.findall(r"[\s,]*(\S*[^\s,])(?:,+(?=\s|$)|\s+[^,]*|$)", value)
 
 
+PHASES = (
+    ("antecedent", "Antecedent", "What happened & why"),
+    ("action", "Action", "What was done"),
+    ("advancement", "Advancement", "What changed & what's next"),
+)
+
+
+def normalized(text):
+    return " ".join(text.split())
+
+
 def check(source):
     page = Page()
     page.feed(source)
@@ -124,11 +135,39 @@ def check(source):
         for number, card in enumerate(cards, 1):
             need(labelled(page, card), f"card {number} has no accessible name")
             need(any(n["tag"] in {"h1", "h2", "h3"} and inside(n, card) and n["text"].strip() for n in page.nodes), f"card {number} has no heading")
+            phases = [n for n in page.having("data-phase") if inside(n, card)]
+            order = [n["attrs"]["data-phase"] for n in phases]
+            expected = [p[0] for p in PHASES]
+            need(bool(order) and len(order) % 3 == 0 and order == expected * (len(order) // 3),
+                 f"card {number} must follow Antecedent → Action → Advancement")
+            for index, phase in enumerate(phases):
+                key = phase["attrs"]["data-phase"]
+                spec = next((p for p in PHASES if p[0] == key), None)
+                if spec is None:
+                    continue
+                _, heading, subtitle = spec
+                where = f"card {number} {key}"
+                need(not any(inside(phase, other) for other in phases if other is not phase), f"{where} is nested in another phase")
+                headings = [n for n in page.nodes if n["tag"] == "h3" and inside(n, phase)]
+                labels = [n for n in page.nodes if "phase-label" in n["attrs"].get("class", "").split() and inside(n, phase)]
+                need(len(headings) == 1 and normalized(headings[0]["text"]) == heading, f"{where} needs the heading {heading}")
+                need(len(labels) == 1 and normalized(labels[0]["text"]) == subtitle, f"{where} needs the subtitle {subtitle}")
+                if len(headings) == 1 and len(labels) == 1:
+                    h, label = headings[0], labels[0]
+                    need(page.nodes.index(h) < page.nodes.index(label), f"{where} must put its heading before its subtitle")
+                    content = normalized(phase["text"])
+                    prefix = normalized(h["text"] + " " + label["text"])
+                    need(content.startswith(prefix) and bool(content[len(prefix):].strip()), f"{where} needs content after its heading and subtitle")
         need(all(labelled(page, n) for n in pips), "a progress pip has no aria-label")
         # The template script writes to this slot on every card, so without it the deck never opens.
         need("data-count" not in page.scripts or any(inside(n, deck) for n in page.having("data-count")), "the script needs a data-count slot in the deck")
         for name in ("data-prev", "data-next", "data-close"):
             need(any(n["tag"] == "button" and inside(n, deck) and (n["text"].strip() or labelled(page, n)) for n in page.having(name)), f"the deck has no named {name} button")
+
+    # Every phase belongs to a report card in the deck.
+    for phase in page.having("data-phase"):
+        need(any("data-card" in up["attrs"] and any(inside(up, deck) for deck in decks) for up in phase["up"]),
+             "a data-phase section is outside a report card")
 
     # Interaction and fallbacks
     need(all(w in page.scripts for w in ("keydown", "ArrowLeft", "ArrowRight")), "no arrow-key navigation")
