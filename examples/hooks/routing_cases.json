@@ -915,6 +915,17 @@
    "prompt": "Check whether I have two phases open."
   },
   {
+   "skill": "nodevideo-local-edit",
+   "expect": "trigger",
+   "prompt": "Edit this authorized local dance clip with full-duration framing and corrected original audio timing."
+  },
+  {
+   "skill": "nodevideo-local-edit",
+   "expect": "skip",
+   "instead": "narrated-story-clip",
+   "prompt": "Prepare narration and captions for this product walkthrough."
+  },
+  {
    "prompt": "Compare these tattoo references and artist portfolios, including cheaper equivalent quotes and a consultation brief.",
    "skill": "tattoo-reference-research",
    "expect": "trigger"
