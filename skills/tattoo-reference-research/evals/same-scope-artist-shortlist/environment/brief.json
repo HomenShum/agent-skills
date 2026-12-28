@@ -1,0 +1,8 @@
+{
+  "synthetic": true,
+  "budget": 600, "currency": "USD",
+  "must": ["existing crescent remains intact", "connected botanical extension", "outer upper arm", "black ink with restrained shading"],
+  "approx_cm": [10, 14], "dimension_basis": "estimated, not measured",
+  "preferences": ["varied fine/medium lineweight", "negative space", "curved direction"],
+  "permission": "offline research packet only; no outreach, booking, payment, publication"
+}
