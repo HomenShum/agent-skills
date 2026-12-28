@@ -297,5 +297,220 @@ class GateTests(unittest.TestCase):
             self.assertEqual(gate.main([str(path), "--rerun", "--cwd", str(tmp)]), 1)
 
 
+
+
+class ReleaseGateTests(unittest.TestCase):
+    """Synthetic sanitized release records. No live CI, provider or host calls."""
+    BASE, TIP, TREE, LANDED = (c * 40 for c in "abcd")
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.packet = Path(self.tmp.name)
+
+    def write_review(self, d):
+        import hashlib
+        r = d["release"]
+        data = (f"Reviewed revision: {d['tip']}\nReviewed release base: {r['base']}\n"
+                f"Reviewed release tree: {r['candidate_tree']}\n"
+                f"Reviewed release destination: {r['destination']}\n"
+                f"Reviewed release visibility: {r['visibility']}\nPASS\n").encode()
+        (self.packet / "review.txt").write_bytes(data)
+        r["review_sha256"] = hashlib.sha256(data).hexdigest()
+
+    def release_record(self, private=False):
+        d = record(tip=self.TIP)
+        for c in d["checks"]:
+            c["revision"] = self.TIP
+        d["review"].update(revision=self.TIP, evidence="review.txt", findings=[])
+        d["release"] = {
+            "kind": "owner-private-static" if private else "public-docs",
+            "destination": "fictional-owner/owner-site" if private else "fictional-owner/docs-repository/main",
+            "visibility": "owner-only" if private else "public",
+            "authorization_evidence": "synthetic owner scope receipt",
+            "base": self.BASE, "observed_base": self.BASE, "observed_head": self.TIP,
+            "candidate_tree": self.TREE, "ref_evidence": "synthetic fresh base/head readback",
+            "trigger_inventory_complete": True, "automatic_effect": "verified-non-mutating",
+            "trigger_evidence": "synthetic read-only CI/host inventory, no automatic provider mutation",
+            "max_incremental_cents": 0, "approved_cap_cents": 100,
+            "cost_evidence": "synthetic bounded inclusive incremental cost receipt",
+            "private_material": "verified-none", "privacy_evidence": "synthetic complete outgoing diff/asset check",
+            "review_sha256": "",
+        }
+        self.write_review(d)
+        return d
+
+    def decide(self, d, **kwargs):
+        return gate.check(d, base=self.packet, release_required=True, **kwargs)["verdict"]
+
+    def test_public_docs_and_private_static_controls(self):
+        for private in (False, True):
+            self.assertEqual(self.decide(self.release_record(private)), "act")
+
+    def test_explicit_mode_no_release_record_is_blocked_legacy_unchanged(self):
+        d = self.release_record()
+        del d["release"]
+        self.assertEqual(gate.check(d, base=self.packet)["verdict"], "act")
+        self.assertEqual(self.decide(d), "blocked")
+
+    def test_automatic_mode_when_release_record_present(self):
+        d = self.release_record()
+        d["release"]["automatic_effect"] = "unknown"
+        self.assertEqual(gate.check(d, base=self.packet)["verdict"], "blocked")
+
+    def test_unknown_mutating_or_unreviewed_triggers_hold(self):
+        for field, value in (("automatic_effect", "unknown"), ("automatic_effect", "provider-mutation"),
+                             ("automatic_effect", "unsigned"), ("trigger_inventory_complete", False),
+                             ("trigger_inventory_complete", 1), ("trigger_evidence", "")):
+            with self.subTest(field=field, value=value):
+                d = self.release_record()
+                d["release"][field] = value
+                self.assertEqual(self.decide(d), "blocked")
+
+    def test_unknown_over_cap_and_invalid_cost_hold(self):
+        for field, value in (("max_incremental_cents", None), ("max_incremental_cents", 101),
+                             ("max_incremental_cents", float("nan")), ("max_incremental_cents", False),
+                             ("max_incremental_cents", -1), ("approved_cap_cents", None),
+                             ("approved_cap_cents", "100"), ("cost_evidence", "")):
+            with self.subTest(field=field, value=value):
+                d = self.release_record()
+                d["release"][field] = value
+                self.assertEqual(self.decide(d), "blocked")
+
+    def test_stale_base_or_head_and_shortened_sha_hold(self):
+        for field, value in (("observed_base", self.LANDED), ("observed_head", self.LANDED),
+                             ("base", self.BASE[:7]), ("candidate_tree", self.TREE[:7]), ("ref_evidence", "")):
+            with self.subTest(field=field, value=value):
+                d = self.release_record()
+                d["release"][field] = value
+                self.assertEqual(self.decide(d), "blocked")
+
+    def test_private_or_unknown_data_holds_in_both_destinations(self):
+        for private in (False, True):
+            for value in ("present", "unknown", None):
+                d = self.release_record(private)
+                d["release"]["private_material"] = value
+                self.assertEqual(self.decide(d), "blocked")
+
+    def test_private_site_cannot_be_public_or_other_destination(self):
+        d = self.release_record(True)
+        d["release"]["visibility"] = "public"
+        self.write_review(d)  # independent review alone cannot widen scope
+        self.assertEqual(self.decide(d), "blocked")
+        d = self.release_record(True)
+        d["release"]["destination"] = "fictional-owner/other-site"
+        self.assertEqual(self.decide(d), "blocked")
+
+    def test_tip_review_only_and_tampered_hash_hold(self):
+        import hashlib
+        d = self.release_record()
+        raw = f"Reviewed revision: {self.TIP}\nPASS\n".encode()
+        (self.packet / "review.txt").write_bytes(raw)
+        d["release"]["review_sha256"] = hashlib.sha256(raw).hexdigest()
+        self.assertEqual(self.decide(d), "blocked")
+        d = self.release_record()
+        (self.packet / "review.txt").write_bytes((self.packet / "review.txt").read_bytes() + b"\n")
+        self.assertEqual(self.decide(d), "blocked")
+
+    def test_reviewer_rejects_conflicting_release_base_and_self_review(self):
+        import hashlib
+        d = self.release_record()
+        raw = (self.packet / "review.txt").read_bytes().replace(b"PASS\n", f"Reviewed release base: {self.LANDED}\nPASS\n".encode())
+        (self.packet / "review.txt").write_bytes(raw)
+        d["release"]["review_sha256"] = hashlib.sha256(raw).hexdigest()
+        self.assertEqual(self.decide(d), "blocked")
+        d = self.release_record()
+        d["review"]["author_is_reviewer"] = True
+        self.assertEqual(self.decide(d), "blocked")
+
+    def test_no_unscoped_or_missing_local_review(self):
+        d = self.release_record()
+        d["review"]["evidence"] = "../outside.txt"
+        self.assertEqual(self.decide(d), "blocked")
+        d = self.release_record()
+        self.assertEqual(gate.check(d, release_required=True)["verdict"], "blocked")
+
+    def landed_record(self, exit_code=0, rollback=False):
+        d = self.release_record()
+        d["post_verify"] = {"command": "synthetic landed check", "exit_code": exit_code, "observed": "result", "revision": self.LANDED}
+        landed = {"revision": self.LANDED, "observed_revision": self.LANDED, "tree": self.TREE,
+             "destination": d["release"]["destination"], "visibility": d["release"]["visibility"], "evidence": "synthetic exact landed readback", "rollback": None}
+        if rollback:
+            landed["rollback"] = {k: landed[k] for k in ("revision", "tree", "destination", "visibility")}
+            landed["rollback"].update(authorized=True, action=d["revert"], evidence="synthetic separately authorized rollback scope")
+        d["release"]["landed"] = landed
+        return d
+
+    def test_landed_readback_is_distinct_from_candidate(self):
+        d = self.landed_record()
+        self.assertEqual(self.decide(d), "act")
+        d["post_verify"]["revision"] = self.TIP
+        self.assertEqual(self.decide(d), "blocked")
+        d["post_verify"]["revision"] = self.LANDED
+        d["release"]["landed"]["tree"] = self.BASE
+        self.assertEqual(self.decide(d), "blocked")
+        d = self.landed_record()
+        del d["release"]["landed"]
+        self.assertEqual(self.decide(d), "blocked")
+
+    def test_release_revert_requires_exact_bound_failure(self):
+        d = self.landed_record(exit_code=1, rollback=True)
+        self.assertEqual(self.decide(d), "revert")
+        d["post_verify"]["exit_code"] = 0
+        self.assertEqual(self.decide(d), "act")
+
+    def test_release_missing_landed_or_wrong_failure_revision_never_reverts(self):
+        d = self.landed_record(exit_code=1, rollback=True)
+        d["post_verify"]["revision"] = self.BASE
+        self.assertEqual(self.decide(d), "blocked")
+        del d["release"]["landed"]
+        self.assertEqual(self.decide(d), "blocked")
+        d = self.landed_record(exit_code=1, rollback=True)
+        d["post_verify"] = [d["post_verify"], {"command": "wrong revision", "observed": "failed", "exit_code": 1, "revision": self.BASE}]
+        self.assertEqual(self.decide(d), "blocked")
+
+    def test_release_stale_landed_wrong_scope_and_missing_authorization_never_revert(self):
+        for field, value in (("observed_revision", self.BASE), ("tree", self.BASE), ("destination", "other"),
+                             ("visibility", "owner-only"), ("evidence", ""), ("rollback", None)):
+            with self.subTest(field=field):
+                d = self.landed_record(exit_code=1, rollback=True)
+                d["release"]["landed"][field] = value
+                self.assertEqual(self.decide(d), "blocked")
+        for field, value in (("authorized", False), ("revision", self.BASE), ("tree", self.BASE),
+                             ("destination", "other"), ("visibility", "owner-only"), ("action", "different"), ("evidence", "")):
+            with self.subTest(rollback_field=field):
+                d = self.landed_record(exit_code=1, rollback=True)
+                d["release"]["landed"]["rollback"][field] = value
+                self.assertEqual(self.decide(d), "blocked")
+
+    def test_release_invalid_preflight_does_not_revert_and_preserves_legacy(self):
+        d = self.landed_record(exit_code=1, rollback=True)
+        d["review"]["evidence"] = "../outside.txt"
+        self.assertEqual(self.decide(d), "blocked")
+        d = self.landed_record(exit_code=1, rollback=True)
+        d["release"]["automatic_effect"] = "unknown"
+        self.assertEqual(self.decide(d), "blocked")
+        del d["release"]
+        self.assertEqual(gate.check(d, base=self.packet)["verdict"], "revert")
+
+    def test_release_cannot_downgrade_tier_or_add_ignored_field(self):
+        d = self.release_record()
+        d["tier"] = 0
+        self.assertEqual(self.decide(d), "blocked")
+        d = self.release_record()
+        d["release"]["undeclared_provider_action"] = True
+        self.assertEqual(self.decide(d), "blocked")
+
+    def test_cli_requires_release_and_never_reruns_commands(self):
+        d = self.release_record()
+        path = self.packet / "gate.json"
+        path.write_text(json.dumps(d))
+        self.assertEqual(gate.main([str(path), "--release"]), 0)
+        self.assertEqual(gate.main([str(path), "--release", "--rerun"]), 1)
+        del d["release"]
+        path.write_text(json.dumps(d))
+        self.assertEqual(gate.main([str(path), "--release"]), 1)
+
+
 if __name__ == "__main__":
     unittest.main()

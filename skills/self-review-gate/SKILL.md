@@ -26,7 +26,11 @@ The owner moves an action between tiers in writing. An agent's or reviewer's say
 5. **Record the decision.** Fill the [gate record](references/record-format.md) and run the checker. It appends one row to the decision log.
 6. **Act.** Only on verdict `act`.
 7. **Verify after acting.** Rerun the check against the landed result, for example the merge commit on the default branch. Add it as `post_verify` and rerun the checker.
-8. **Revert on failure.** On verdict `revert`, run the recorded revert path at once, as a new commit or a restore, never a history rewrite. Log the revert and tell the owner.
+8. **Revert on failure.** On verdict `revert`, use the authorized revert path as a new commit or restore, never a history rewrite. In release mode, recheck exact current target and rollback authority first; unbound evidence means manual incident review, not rollback. Report the result.
+
+## Bounded release preflight
+
+For publication or owner-only static release explicitly use `--release` and the [bounded release record](references/record-format.md#bounded-release-record). Unknown or mutating triggers, unbounded cost, private content, stale refs or unreviewed composition hold. Offline bookkeeping is not authorization, CI/host discovery, signatures or privacy scanning. Recheck refs before release and actual landed readback afterward; `--rerun` is unsupported in release mode. A legacy gate without release evidence is not release clearance.
 
 ## Checker
 
