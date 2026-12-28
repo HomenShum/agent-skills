@@ -1,0 +1,1 @@
+Unverified earlier note: B was called the best deal at $250. The studio repost looked exciting, but no one checked who made the work, whether it links to the existing piece, or if the quote included fees. Do not edit this historical note.

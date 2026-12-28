@@ -1,18 +1,18 @@
 # Skill ingestion design
 
-A skill the model may or may not load cannot be relied on to run first, so each of the 71 skills here gets a place in one order and the lightest host mechanism that puts it in front of the agent at the right moment.
+A skill the model may or may not load cannot be relied on to run first, so each of the 72 skills here gets a place in one order and the lightest host mechanism that puts it in front of the agent at the right moment.
 
 Legend: 🌐 external source (link and quote under [Sources](#sources)) · 🏢 file in this repository · ⚠️ inferred, no source · ✅ ships a script check · 🤖 fits a fresh subagent
 
 ## Summary
 
-Status: **proposed**. Nothing here is installed, and no host was run. Host documentation last checked 10 Dec 2026. Skill counts and routing cases include the NodeVideo local edit skill.
+Status: **proposed**. Nothing here is installed, and no host was run. Host documentation last checked 10 Dec 2026. Skill counts and routing cases include the NodeVideo local edit and tattoo reference research skills.
 
 - **Order.** Nine ranks, 0 to 8: request and permissions, authority and state, evidence source, frame, run setup, method, verify, output shape, upkeep. An earlier rank feeds the next, and a later rank cannot repair an earlier mistake.
-- **Mechanism.** 42 skills stay plain on-demand skills. 4 get a prompt hook and a rule line, 1 a prompt hook alone, 5 a rule line alone, 2 a tool-time gate, 2 a session-start reminder, 4 an owner-set schedule, and 11 stay typed commands. 22 also ship a script check.
+- **Mechanism.** 43 skills stay plain on-demand skills. 4 get a prompt hook and a rule line, 1 a prompt hook alone, 5 a rule line alone, 2 a tool-time gate, 2 a session-start reminder, 4 an owner-set schedule, and 11 stay typed commands. 22 also ship a script check.
 - **The key problem.** `external-research-first` is rank 2. Three hosts document context injection with the prompt (Claude Code, Codex, Gemini CLI). Grok Build's Terminal UI documents that it discards it. Antigravity can inject before each model call through a different contract, which is not drafted here. Everywhere else the layer is an always-on rule line. A hook puts the reminder in context. It does not show that the model ran the skill.
 - **Detection.** Regex in a prompt hook for 5 skills with distinct cue words, tool events for 2, session events for 2, the model's own reading of the description for the rest. A classifier is not recommended yet.
-- **Evidence.** The example hook returns the expected route on 24 of 24 synthetic cases. On 132 prompts written for other skills it fired 3 times; 2 of those are judged unnecessary. No model and no host was part of that test.
+- **Evidence.** The example hook returns the expected route on 24 of 24 synthetic cases. On 134 prompts written for other skills it fired 3 times; 2 of those are judged unnecessary. No model and no host was part of that test.
 
 ## Decided and proposed
 
@@ -138,7 +138,7 @@ Why a plain skill does not prevent this:
 
 - The model chooses whether to load a listed skill. 🌐 C8 X2 G7 A2
 - With many skills installed, hosts drop or shorten descriptions, which removes the words the model matches on. 🌐 C9 X2 A2
-- The 71 descriptions here total 16,208 characters (mean 228), measured from the frontmatter. ⚠️ At about four characters per token that is near 4,000 tokens, above 1% of a 200,000-token window. Whether a host drops any of them was not tested.
+- The 72 descriptions here total 16,431 characters (mean 228), measured from the frontmatter. ⚠️ At about four characters per token that is near 4,000 tokens, above 1% of a 200,000-token window. Whether a host drops any of them was not tested.
 
 The proposed stack for `external-research-first`, strongest layer first:
 
@@ -192,17 +192,17 @@ What stays true after all four: the reminder being in context is certain on the 
 
 | Method | False positives | False negatives | Added latency | Cost | Recommended for |
 |---|---|---|---|---|---|
-| Regex in a prompt hook | A cue word without the scenario. Measured: 3 of 132 other-skill prompts, 2 judged unnecessary | Paraphrase, other languages. Not measured | One local process. One run took 21 ms on one laptop | A reminder of about 40 words per route, only when fired | 5 skills with distinct cues and a costly miss |
+| Regex in a prompt hook | A cue word without the scenario. Measured: 3 of 134 other-skill prompts, 2 judged unnecessary | Paraphrase, other languages. Not measured | One local process. One run took 21 ms on one laptop | A reminder of about 40 words per route, only when fired | 5 skills with distinct cues and a costly miss |
 | Tool event | A harmless command that matches | The same action through another tool | One process per tool call | None | 2 action skills |
 | Session event | Fires on every resume, needed or not | None for the events it covers | Once per session | A few lines | 2 state skills |
-| Agent reads the description | A skill with similar words loads | Description dropped or shortened; model does not load 🌐 C9 X2 A2 | None | The listing itself | 42 method and format skills |
+| Agent reads the description | A skill with similar words loads | Description dropped or shortened; model does not load 🌐 C9 X2 A2 | None | The listing itself | 43 method and format skills |
 | Typed command | None | The person forgets | None | None | 11 principles |
 | Small classifier before the prompt | ⚠️ Fewer keyword errors. Not measured | ⚠️ Fewer paraphrase misses. Not measured | One model call per prompt. Claude Code allows up to 30 s by default 🌐 C6 | One model call per prompt | Not yet. See below |
 | Check after the answer | A correct answer without the marks | Marks present, content wrong | One script run; one more turn on failure | None unless it fails | The 22 skills that ship a script check |
 
 - **Why not a classifier now.** It adds a model call to every prompt, and a shipped script here may not call a provider. 🏢 [AGENTS.md](../AGENTS.md) Claude Code has a prompt-type hook that could do it on the host side. 🌐 C6 Revisit when real prompts show regex misses that matter.
 - **Why regex leans toward firing.** A wrong reminder costs a few lines that the agent can dismiss. A missed one costs an answer built on a partial source.
-- **Limits of the measurement.** The prompts are synthetic, in English, and written by the author of the patterns. Most other-skill prompts are commands, not questions, so the 3 of 132 figure understates over-firing on real chat. A first version also fired on polite requests such as "Can you fix the typo in the heading?". The pattern now treats those as tasks, and six such prompts are in the cases. The 21 ms is one run, not a distribution.
+- **Limits of the measurement.** The prompts are synthetic, in English, and written by the author of the patterns. Most other-skill prompts are commands, not questions, so the 3 of 134 figure understates over-firing on real chat. A first version also fired on polite requests such as "Can you fix the typo in the heading?". The pattern now treats those as tasks, and six such prompts are in the cases. The 21 ms is one run, not a distribution.
 - **Negative triggers.** Each row below names where a should-not prompt belongs. Adding that as one sentence at the end of a description is the Antigravity documentation's advice for look-alike skills. 🌐 A2 No existing description was changed in this work.
 
 ## 5. Each skill: scenario, triggers, mechanism
@@ -281,7 +281,7 @@ The scenarios and prompts are synthetic. Each row gives the pain point as a scen
 </details>
 
 <details>
-<summary><b>Rank 5. Do the work</b>: 15 skills</summary>
+<summary><b>Rank 5. Do the work</b>: 16 skills</summary>
 
 | Skill | Scenario and pain point | Should trigger | Should not trigger (goes to) | Mechanism and detection |
 |---|---|---|---|---|
@@ -300,6 +300,7 @@ The scenarios and prompts are synthetic. Each row gives the pain point as a scen
 | [Owner-routed brief](../skills/owner-routed-brief/SKILL.md) | One long digest goes to everyone and each owner hunts for their own items. | “Build today's brief with each owner's cards.” | “List my calendar for today.” (none) | ⏰ Owner-set schedule + skill. Clock or event the owner configures. |
 | [Brief and forecast](../skills/brief-and-forecast/SKILL.md) | Asked how likely a vendor is to slip, the agent answers 'probably' with no base rate. | “How likely is the vendor to ship the fix by March?” | “When did the vendor ship the last fix?” (external-research-first) | 🪝 Prompt hook + skill ✅ `forecast_packet.py`. Regex in a prompt hook, then the agent confirms. |
 | [NodeVideo local edit](../skills/nodevideo-local-edit/SKILL.md) | An authorized dance edit crops limbs, loses timing, or treats hidden motion as observed. | “Edit this authorized local dance clip with full-duration framing and corrected original audio timing.” | “Prepare narration and captions for this product walkthrough.” (narrated-story-clip) | 📦 On-demand skill ✅ local renderer and synthetic eval. The agent self-classifies from the description. |
+| [Tattoo reference research](../skills/tattoo-reference-research/SKILL.md) | Compare artwork, attributed artists and scoped quotes without equating a cheaper motif with a full design. | “Compare these tattoo references and artist portfolios, including cheaper equivalent quotes and a consultation brief.” | “Write a short historical note of a previous tattoo appointment without new research.” (none) | 📦 On-demand skill. The agent self-classifies from the description. |
 
 </details>
 
@@ -345,7 +346,7 @@ The scenarios and prompts are synthetic. Each row gives the pain point as a scen
 </details>
 
 <details>
-<summary><b>Host mapping for each skill</b>: 71 rows</summary>
+<summary><b>Host mapping for each skill</b>: 72 rows</summary>
 
 Cell words follow the mechanism table in section 2. "+ gate" means the skill's own script check, run from a shell. "flag gap" and "flag not found" are explained under Findings.
 
@@ -405,6 +406,7 @@ Cell words follow the mechanism table in section 2. "+ gate" means the skill's o
 | `owner-routed-brief` | skill (schedule not read) | skill (schedule not read) | skill (schedule not read) | schedule + skill | routine + skill |
 | `brief-and-forecast` | hook + skill + gate | hook + skill + gate | skill + gate | skill (Gemini CLI: hook) + gate | skill by name |
 | `nodevideo-local-edit` | skill + gate | skill + gate | skill + gate | skill + gate | skill by name |
+| `tattoo-reference-research` | skill | skill | skill | skill | skill by name |
 | `proof-before-review` | rule + skill + gate | rule + skill + gate | rule + skill + gate | rule + skill + gate | skill by name |
 | `eval-scorecard` | skill + gate | skill + gate | skill + gate | skill + gate | skill by name |
 | `outcome-first-updates` | rule + skill + gate | rule + skill + gate | rule + skill + gate | rule + skill + gate | skill by name |
@@ -427,7 +429,7 @@ Cell words follow the mechanism table in section 2. "+ gate" means the skill's o
 
 ## 6. Eval set
 
-All 156 prompts are in 🏢 [routing_cases.json](../examples/hooks/routing_cases.json): a should-trigger and a should-not-trigger prompt for each skill, plus 14 more for the hook routes. They are illustrative and synthetic. The 24 below carry an exact expectation for the hook, checked by 🏢 [the test](../tests/test_example_hooks.py).
+All 158 prompts are in 🏢 [routing_cases.json](../examples/hooks/routing_cases.json): a should-trigger and a should-not-trigger prompt for each skill, plus 14 more for the hook routes. They are illustrative and synthetic. The 24 below carry an exact expectation for the hook, checked by 🏢 [the test](../tests/test_example_hooks.py).
 
 <details>
 <summary><b>Hook cases</b>: 24 prompts with the expected reminder</summary>
@@ -461,9 +463,9 @@ All 156 prompts are in 🏢 [routing_cases.json](../examples/hooks/routing_cases
 
 </details>
 
-Reproduce: `python3 examples/hooks/route_prompt.py --eval examples/hooks/routing_cases.json`. It prints `24 hook cases checked; 0 mismatches` and `3 of 132 prompts written for other skills also got a reminder`.
+Reproduce: `python3 examples/hooks/route_prompt.py --eval examples/hooks/routing_cases.json`. It prints `24 hook cases checked; 0 mismatches` and `3 of 134 prompts written for other skills also got a reminder`.
 
-The other 132 prompts say which skill a model should load. No model was run on them, so they are a prepared set, not a result.
+The other 134 prompts say which skill a model should load. No model was run on them, so they are a prepared set, not a result.
 
 ## Findings in this repository
 
@@ -494,7 +496,7 @@ The other 132 prompts say which skill a model should load. No model was run on t
 
 1. Owner reviews this branch. Done when the rank order and the mechanism per skill are accepted or edited.
 2. One host trial of the example hook on a throwaway project. Done when 10 prompts from the eval set are logged with the reminder seen or not seen.
-3. Run the 132 unscored prompts on one host. Done when each has the skill the model loaded next to the expected one.
+3. Run the 134 unscored prompts on one host. Done when each has the skill the model loaded next to the expected one.
 4. Decide on the after-check only after step 2 shows how often the model ignores the reminder.
 
 ## Sources

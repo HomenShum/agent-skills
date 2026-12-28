@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 190" width="280" height="380">
+<title>Original fictional concept schematic, not tattoo or skin</title>
+<rect width="140" height="190" fill="ivory"/>
+<path d="M75 20 Q20 20 22 70 Q25 105 55 104 Q30 72 75 20" fill="#222"/>
+<g fill="none" stroke="#222" stroke-linecap="round">
+<path d="M84 40 Q124 82 84 144 Q64 164 40 172" stroke-width="3"/>
+<path d="M100 82 Q126 51 129 78 Q122 96 100 82 M99 101 Q72 76 72 105 Q85 119 99 101 M84 143 Q99 116 110 141 Q103 157 84 143" stroke-width="1.6"/>
+</g>
+</svg>

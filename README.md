@@ -1,12 +1,12 @@
 # Agent skills
 
-**71 independent workflows for people who work with coding agents.**
+**72 independent workflows for people who work with coding agents.**
 
 Pick a skill to frame a task, share work between agents, check evidence, or explain a result. Each skill is one folder with a worked example. Some also include a local script or a template.
 
 Start with one folder. Nothing here installs, schedules or runs by itself.
 
-**Go to:** [Start here](#start-here) · [Four workflows to try](#four-workflows-to-try) · [How it works](#how-the-collection-works) · [All 71 skills](#all-71-skills) · [Work across hosts](#work-across-accounts-hosts-and-models) · [Repository guide](#repository-guide) · [What the checks prove](#what-the-checks-prove)
+**Go to:** [Start here](#start-here) · [Four workflows to try](#four-workflows-to-try) · [How it works](#how-the-collection-works) · [All 72 skills](#all-72-skills) · [Work across hosts](#work-across-accounts-hosts-and-models) · [Repository guide](#repository-guide) · [What the checks prove](#what-the-checks-prove)
 
 ## Start here
 
@@ -102,7 +102,7 @@ Both figures summarize [the ingestion design](docs/ingestion-design.md), which i
 
 A mark shows the proposed way to bring a skill to the agent. It does not mean that your host has it installed.
 
-## All 71 skills
+## All 72 skills
 
 Eight groups, in the order they apply. For a should-use and a should-not-use prompt for each skill, see [the ingestion design](docs/ingestion-design.md#5-each-skill-scenario-triggers-mechanism).
 
@@ -178,7 +178,7 @@ Who does it, with which limits, and what happens if it stops?
 | ⌨️ | [Start with an if-then step](skills/principle-start-with-an-if-then-step/SKILL.md) | Turn an intention into a concrete starting action. |
 | ⌨️ | [Write the next step before stopping](skills/principle-write-the-next-step-before-stopping/SKILL.md) | Make tomorrow's restart easier. |
 
-### 5. Do the work (15)
+### 5. Do the work (16)
 
 Which method fits this job?
 
@@ -199,6 +199,7 @@ Which method fits this job?
 | ⏰ | [Owner-routed brief](skills/owner-routed-brief/SKILL.md) | Different people need different parts of a ranked daily briefing. |
 | 🪝 ✅ | [Brief and forecast](skills/brief-and-forecast/SKILL.md) | A background assessment or prediction needs evidence and later scoring. |
 | 📦 ✅ | [NodeVideo local edit](skills/nodevideo-local-edit/SKILL.md) | Authorized local dance footage needs full-duration, subject-focused framing, audio timing, and decoded export QA. |
+| 📦 | [Tattoo reference research](skills/tattoo-reference-research/SKILL.md) | Compare tattoo styles, named artists and scope-equivalent quotes for a consultation. |
 
 ### 6. Verify the result (2)
 
@@ -353,13 +354,14 @@ skills/<skill>/evals/<task>/
   solution/solve.sh     reference solution that starts from environment/
 ```
 
-Three pilot tasks exist: [stale heartbeat with guards](skills/local-fallback-watchdog/evals/stale-heartbeat-with-guards/instruction.md), [messy multi-lane handoff](skills/dual-engine-delegation/evals/messy-multi-lane-handoff/instruction.md), and [synthetic duet sync](skills/nodevideo-local-edit/evals/duet-sync-local/instruction.md). The duet task requires locally available FFmpeg and FFprobe with H.264 and AAC encoding; it generates synthetic shapes and calibration clicks, not real dance footage or music.
+Four pilot tasks exist: [stale heartbeat with guards](skills/local-fallback-watchdog/evals/stale-heartbeat-with-guards/instruction.md), [messy multi-lane handoff](skills/dual-engine-delegation/evals/messy-multi-lane-handoff/instruction.md), [same-scope tattoo artist shortlist](skills/tattoo-reference-research/evals/same-scope-artist-shortlist/instruction.md), and [synthetic duet sync](skills/nodevideo-local-edit/evals/duet-sync-local/instruction.md). The duet task requires locally available FFmpeg and FFprobe with H.264 and AAC encoding; it generates synthetic shapes and calibration clicks, not real dance footage or music.
 
 **Sanity gate.** Before a task can grade anything, an untouched workspace must score 0.0 and the reference solution must score 1.0 on every metric, each in a fresh copy of `environment/`.
 
 ```sh
 python3 scripts/run_skill_evals.py --mode sanity
 python3 scripts/validate_repo.py --check-evals
+python3 skills/tattoo-reference-research/evals/same-scope-artist-shortlist/tests/mutations.py
 ```
 
 **Cold A/B trial.** Each task runs twice with a command-line agent in fresh workspaces: control gets `instruction.md` and `environment/`; treatment also gets the skill folder as `.skill/`, without its evals. Both are graded by `tests/test.sh`. The scorecard shows control and treatment scores, the lift for each metric, and the rubric path.
@@ -390,7 +392,7 @@ An A/B trial calls the agent you name, so run it only where that use is allowed.
 | Folder | Contents |
 |---|---|
 | `skills/<name>/` | One workflow. `SKILL.md` is the entry and `examples/worked.md` is a synthetic example; both are required. `references/` and `scripts/` are optional. |
-| [`examples/hooks/`](examples/hooks/README.md) | A draft prompt hook and 156 synthetic routing prompts. It is not installed. |
+| [`examples/hooks/`](examples/hooks/README.md) | A draft prompt hook and 158 synthetic routing prompts. It is not installed. |
 | [`evals/`](evals/README.md) | Twelve synthetic behavior cases, an answer key and a protocol. No model results yet. Keep the answer key away from the model you test. |
 | `tests/` | Offline tests of the scripts, the templates and the catalog. |
 | [`reviews/`](reviews/2026-11-11-ground-up.md) | A dated review of the repository, with one helper bug and its fix. |
@@ -431,7 +433,7 @@ The short version of [the decision log](docs/decisions.md):
 <details>
 <summary><b>What is implemented here, item by item</b></summary>
 
-- 71 written workflows, one per folder under `skills/`, each with a worked synthetic example. Matching a method is guidance only. It does not run an experiment or certify a product gain.
+- 72 written workflows, one per folder under `skills/`, each with a worked synthetic example. Matching a method is guidance only. It does not run an experiment or certify a product gain.
 - An offline proof-packet checker that verifies declared check status, revision match, and local evidence hashes. It does not independently judge the evidence.
 - An offline self-review gate checker that sorts an action into a tier, checks that the recorded tests and an independent review ran on the same tip with every finding disposed, appends a decision-log row, and says act, blocked, needs the owner, or revert. It does not run checks or grant permission.
 - An offline coverage scorer for nine pull-request prompts. It checks that a claimed report matches supported/applicable. It does not certify quality.
