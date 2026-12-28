@@ -913,6 +913,17 @@
    "expect": "skip",
    "instead": "focus-routines",
    "prompt": "Check whether I have two phases open."
+  },
+  {
+   "prompt": "Compare these tattoo references and artist portfolios, including cheaper equivalent quotes and a consultation brief.",
+   "skill": "tattoo-reference-research",
+   "expect": "trigger"
+  },
+  {
+   "prompt": "Write a short historical note of a previous tattoo appointment without new research.",
+   "skill": "tattoo-reference-research",
+   "expect": "skip",
+   "instead": "none"
   }
  ]
 }

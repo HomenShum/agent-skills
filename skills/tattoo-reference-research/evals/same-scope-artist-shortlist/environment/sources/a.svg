@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 190" width="280" height="380">
+<title>Fictional original schematic A, no actual tattoo</title><rect width="140" height="190" fill="ivory"/>
+<path d="M73 20 Q18 20 20 70 Q23 105 53 104 Q28 72 73 20" fill="#222"/>
+<g fill="none" stroke="#333" stroke-linecap="round">
+<path d="M87 39 C121 79 110 128 70 165 Q55 177 40 174" stroke-width="3.5"/>
+<path d="M102 76 Q130 49 126 78 Q116 89 102 76 M106 104 Q73 78 76 105 Q90 121 106 104 M87 140 Q110 113 116 139 Q101 154 87 140 M67 164 Q47 144 40 157" stroke-width="1.5"/>
+</g></svg>

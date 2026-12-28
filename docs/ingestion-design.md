@@ -1,18 +1,18 @@
 # Skill ingestion design
 
-A skill the model may or may not load cannot be relied on to run first, so each of the 70 skills here gets a place in one order and the lightest host mechanism that puts it in front of the agent at the right moment.
+A skill the model may or may not load cannot be relied on to run first, so each of the 71 skills here gets a place in one order and the lightest host mechanism that puts it in front of the agent at the right moment.
 
 Legend: 🌐 external source (link and quote under [Sources](#sources)) · 🏢 file in this repository · ⚠️ inferred, no source · ✅ ships a script check · 🤖 fits a fresh subagent
 
 ## Summary
 
-Status: **proposed**. Nothing here is installed, and no host was run. Host documentation last checked 10 Dec 2026. Skill counts and routing cases updated 26 Dec 2026.
+Status: **proposed**. Nothing here is installed, and no host was run. Host documentation last checked 10 Dec 2026. Skill counts and routing cases updated 27 Dec 2026.
 
 - **Order.** Nine ranks, 0 to 8: request and permissions, authority and state, evidence source, frame, run setup, method, verify, output shape, upkeep. An earlier rank feeds the next, and a later rank cannot repair an earlier mistake.
-- **Mechanism.** 41 skills stay plain on-demand skills. 4 get a prompt hook and a rule line, 1 a prompt hook alone, 5 a rule line alone, 2 a tool-time gate, 2 a session-start reminder, 4 an owner-set schedule, and 11 stay typed commands. 21 also ship a script check.
+- **Mechanism.** 42 skills stay plain on-demand skills. 4 get a prompt hook and a rule line, 1 a prompt hook alone, 5 a rule line alone, 2 a tool-time gate, 2 a session-start reminder, 4 an owner-set schedule, and 11 stay typed commands. 21 also ship a script check.
 - **The key problem.** `external-research-first` is rank 2. Three hosts document context injection with the prompt (Claude Code, Codex, Gemini CLI). Grok Build's Terminal UI documents that it discards it. Antigravity can inject before each model call through a different contract, which is not drafted here. Everywhere else the layer is an always-on rule line. A hook puts the reminder in context. It does not show that the model ran the skill.
 - **Detection.** Regex in a prompt hook for 5 skills with distinct cue words, tool events for 2, session events for 2, the model's own reading of the description for the rest. A classifier is not recommended yet.
-- **Evidence.** The example hook returns the expected route on 24 of 24 synthetic cases. On 130 prompts written for other skills it fired 3 times; 2 of those are judged unnecessary. No model and no host was part of that test.
+- **Evidence.** The example hook returns the expected route on 24 of 24 synthetic cases. On 132 prompts written for other skills it fired 3 times; 2 of those are judged unnecessary. No model and no host was part of that test.
 
 ## Decided and proposed
 
@@ -138,7 +138,7 @@ Why a plain skill does not prevent this:
 
 - The model chooses whether to load a listed skill. 🌐 C8 X2 G7 A2
 - With many skills installed, hosts drop or shorten descriptions, which removes the words the model matches on. 🌐 C9 X2 A2
-- The 70 descriptions here total 15,999 characters (mean 229), measured from the frontmatter. ⚠️ At about four characters per token that is near 4,000 tokens, above 1% of a 200,000-token window. Whether a host drops any of them was not tested.
+- The 71 descriptions here total 16,222 characters (mean 228), measured from the frontmatter. ⚠️ At about four characters per token that is near 4,000 tokens, above 1% of a 200,000-token window. Whether a host drops any of them was not tested.
 
 The proposed stack for `external-research-first`, strongest layer first:
 
@@ -281,10 +281,11 @@ The scenarios and prompts are synthetic. Each row gives the pain point as a scen
 </details>
 
 <details>
-<summary><b>Rank 5. Do the work</b>: 14 skills</summary>
+<summary><b>Rank 5. Do the work</b>: 15 skills</summary>
 
 | Skill | Scenario and pain point | Should trigger | Should not trigger (goes to) | Mechanism and detection |
 |---|---|---|---|---|
+| [Tattoo reference research](../skills/tattoo-reference-research/SKILL.md) | Compare artwork, attributed artists and scoped quotes without equating a cheaper motif with a full design. | “Compare these tattoo references and artist portfolios, including cheaper equivalent quotes and a consultation brief.” | “Write a short historical note of a previous tattoo appointment without new research.” (none) | 📦 On-demand skill. The agent self-classifies from the description. |
 | [Measure the path](../skills/measure-the-path/SKILL.md) | Parallel spans are added up and a 12-second request is reported as 40 seconds of work. | “Here are the spans for the slow request; explain where the time went.” | “Add a 40-second timeout.” (none) | 📦 On-demand skill ✅ `summarize_intervals.py`. The agent self-classifies from the description. |
 | [Archived trace tables](../skills/archived-trace-tables/SKILL.md) | A failed run is rerun to explain it, and the rerun behaves differently. | “Explain yesterday's failed run from its saved trace; do not rerun it.” | “Rerun the job with tracing on.” (none) | 📦 On-demand skill ✅ `trace_tables.py`. The agent self-classifies from the description. |
 | [Walk the document](../skills/walk-the-document/SKILL.md) | A 300-page file is dumped into context to find one clause. | “Find the retention clause in this 300-page export.” | “Search the repository for the word retention.” (none) | 📦 On-demand skill ✅ `docwalk.py`. The agent self-classifies from the description. |
@@ -344,7 +345,7 @@ The scenarios and prompts are synthetic. Each row gives the pain point as a scen
 </details>
 
 <details>
-<summary><b>Host mapping for each skill</b>: 70 rows</summary>
+<summary><b>Host mapping for each skill</b>: 71 rows</summary>
 
 Cell words follow the mechanism table in section 2. "+ gate" means the skill's own script check, run from a shell. "flag gap" and "flag not found" are explained under Findings.
 
@@ -389,6 +390,7 @@ Cell words follow the mechanism table in section 2. "+ gate" means the skill's o
 | `principle-say-no-or-say-when` | /name only | $name (flag gap) | /name only | /name (flag not found) | skill by name |
 | `principle-start-with-an-if-then-step` | /name only | $name (flag gap) | /name only | /name (flag not found) | skill by name |
 | `principle-write-the-next-step-before-stopping` | /name only | $name (flag gap) | /name only | /name (flag not found) | skill by name |
+| `tattoo-reference-research` | skill | skill | skill | skill | skill by name |
 | `measure-the-path` | skill + gate | skill + gate | skill + gate | skill + gate | skill by name |
 | `archived-trace-tables` | skill + gate | skill + gate | skill + gate | skill + gate | skill by name |
 | `walk-the-document` | skill + gate | skill + gate | skill + gate | skill + gate | skill by name |
@@ -425,7 +427,7 @@ Cell words follow the mechanism table in section 2. "+ gate" means the skill's o
 
 ## 6. Eval set
 
-All 154 prompts are in 🏢 [routing_cases.json](../examples/hooks/routing_cases.json): a should-trigger and a should-not-trigger prompt for each skill, plus 14 more for the hook routes. They are illustrative and synthetic. The 24 below carry an exact expectation for the hook, checked by 🏢 [the test](../tests/test_example_hooks.py).
+All 156 prompts are in 🏢 [routing_cases.json](../examples/hooks/routing_cases.json): a should-trigger and a should-not-trigger prompt for each skill, plus 14 more for the hook routes. They are illustrative and synthetic. The 24 below carry an exact expectation for the hook, checked by 🏢 [the test](../tests/test_example_hooks.py).
 
 <details>
 <summary><b>Hook cases</b>: 24 prompts with the expected reminder</summary>
@@ -459,9 +461,9 @@ All 154 prompts are in 🏢 [routing_cases.json](../examples/hooks/routing_cases
 
 </details>
 
-Reproduce: `python3 examples/hooks/route_prompt.py --eval examples/hooks/routing_cases.json`. It prints `24 hook cases checked; 0 mismatches` and `3 of 130 prompts written for other skills also got a reminder`.
+Reproduce: `python3 examples/hooks/route_prompt.py --eval examples/hooks/routing_cases.json`. It prints `24 hook cases checked; 0 mismatches` and `3 of 132 prompts written for other skills also got a reminder`.
 
-The other 130 prompts say which skill a model should load. No model was run on them, so they are a prepared set, not a result.
+The other 132 prompts say which skill a model should load. No model was run on them, so they are a prepared set, not a result.
 
 ## Findings in this repository
 
