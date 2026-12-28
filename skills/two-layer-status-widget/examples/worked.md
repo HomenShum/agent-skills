@@ -18,12 +18,16 @@ The input is a list of 20 checks: 18 passed, one failed, and one did not run.
 
 ## The four cards
 
-| Card | Takeaway | Support |
-|---|---|---|
-| Outcome | Two checks still block the release | Six were blocked yesterday; four were fixed |
-| Evidence | Passed on the named revision | 18 saved results for `example-candidate` |
-| Exceptions | One failed, one has no result | The export dropped a column; the phone check did not run |
-| Decision | Hold the release until both are clear | Release owner, today: export test, then phone check |
+Each card follows the [card schema](../references/card-schema.md): **Antecedent** (what happened & why) → **Action** (what was done) → **Advancement** (what changed & what's next).
+
+| Card | Antecedent: What happened & why | Action: What was done | Advancement: What changed & what's next |
+|---|---|---|---|
+| Outcome | Yesterday six checks were blocked, so the release was on hold | Four of the six were fixed overnight | 18 of 20 pass; two still block the release, so it stays on hold |
+| Evidence | The release owner needs results for the candidate revision before the 10:00 call | Checks ran on `example-candidate` and passing results were saved | 18 saved results apply to that revision; two checks remain |
+| Exceptions | The export dropped a column; the phone check did not run | An export fix was prepared; the phone check needs a person with a phone | One failed and one unknown result remain; test the export fix, then run the phone check |
+| Decision | One export check failed and one phone check has no result | The export fix was prepared | Hold the release; the release owner runs the export test, then the phone check, today |
+
+Each card can be copied onto a handwritten journal page as three stacked sections under a date and topic. That preserves the chain of cause and effect instead of leaving only a list of completed tasks.
 
 ## Checking it
 
