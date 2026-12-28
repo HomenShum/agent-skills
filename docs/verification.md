@@ -4,6 +4,8 @@ The included checks can establish local package consistency and helper behavior.
 
 ## Reproduce
 
+The NodeVideo synthetic media eval requires already installed FFmpeg and FFprobe with H.264 and AAC encoding.
+
 ```sh
 python3 scripts/validate_repo.py
 python3 -m unittest discover -s tests -v
@@ -62,7 +64,9 @@ The packet command checks a deliberately synthetic local example. The coverage c
 - Two-layer status widget: the shipped template passes, and each of a set of seeded defects fails, such as a missing control or card counter, a remote script, a remote address inside a mixed `srcset`, invalid data, a missing timestamp or unsafe rendering. The checker reads the file. It does not open a browser, so it cannot show that a swipe works or that a number is true.
 - Catalog: every folder under `skills/` has an entrypoint, the README links to each skill and to no other, its ranked catalog lists each one once, and the count in its heading matches the folders.
 - Dual-engine delegation and Human-agent productivity OS are instructions and templates only. They ship no script. No cross-engine run and no productivity gain was measured.
-- Example prompt hook: the expected reminder list for 24 synthetic prompts, silence and exit 0 on bad input, a should-trigger and a should-not-trigger prompt for every skill, every skill named in the ingestion design, and every rule-line skill named in its proposed always-on block. No host loads the hook and no model reads the reminder in these tests. The other 130 routing prompts are a prepared set with no model result.
+- Example prompt hook: the expected reminder list for 24 synthetic prompts, silence and exit 0 on bad input, a should-trigger and a should-not-trigger prompt for every skill, every skill named in the ingestion design, and every rule-line skill named in its proposed always-on block. No host loads the hook and no model reads the reminder in these tests. The other 132 routing prompts are a prepared set with no model result.
+
+- NodeVideo local edit eval: independently decoded timestamps and stream properties, full 120-frame synthetic output, wide/close framing of rectangular targets, original synthetic click timing, retained unknown interval, and rejected false provenance/receipt claims. The focused adversarial checker has 22 cases. It is not a real-dancer visual or identity benchmark.
 
 ## What remains human or runtime work
 
