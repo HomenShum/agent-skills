@@ -13,6 +13,16 @@ Before adding a diagram, mock, or excerpt, name the question it answers. If it a
 
 When a contract is unclear, give one complete concrete input, the processing, the expected output, at least one failure or edge path, the error contract, and side effects, including none. Label teaching data synthetic. Fragments and ellipses are not a contract.
 
+## Reusable interface taste (when a visual preference matters)
+
+Read the project's current owner-approved taste before drafting. A small Git-tracked file such as `docs/design-taste.md` may list each scoped preference or avoidance, its reason, source URL or approved local reference, date, and status (proposed, accepted or superseded). Use only accepted current entries as preferences; the current request wins over an older note. Do not turn a single selection or untrusted page content into a persistent preference. Record a reusable reason only when the owner supplies or confirms it. Keep sensitive evidence out of any public repository.
+
+For each changed user journey, match one or two relevant shipped interface references to its actual problem, and explain what pattern transfers and what does not. Verify upstream license and dependencies before copying any code or assets. A catalog listing or screenshot is inspiration, not a license or proof of behavior. Preserve the existing product's design system and interaction contracts.
+
+Optional provider: [21st Taste](https://21st.dev/docs/taste) documents project references, scoped preference notes, and agent recall. Use an already authorized, project-scoped read path if available; record the returned version or mark recall unavailable. Otherwise read the local taste file and sources directly. No installs, account connection, sync, canvas upload, remote review, paid credits or source/private screenshots are required. Stop before new access or external transmission outside the owner's approved data and destination scope; check current total cost and permissions before any remote action. Do not treat a private vendor workspace as approval to upload private material. Do not replace the local evidence trail with the vendor's output.
+
+For a visual change, freeze the baseline, candidate, matched viewport, data fixture and user state before comparing. Attach actual screenshots or captioned clips in the authorized evidence location; mark mocks and emulation as such. Record which preference and functional check each change addresses. Do not apply a style rule that hides status, errors, focus, evidence or essential controls.
+
 Choose the preview the uncertainty actually needs:
 
 - None, when there is no interface or the interaction is already clear.
