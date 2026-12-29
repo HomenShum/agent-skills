@@ -78,13 +78,14 @@ def audio(p):
             prev=i;on.append(i/48000)
     return on,max(abs(x) for x in vals[:18000])
 def stats(b):
-    pts={k:[] for k in ("red","cyan","green","yellow")}
+    pts={k:[] for k in ("red","cyan","green","yellow","magenta")}
     for n in range(W*H):
         r,g,bl=b[n*3:n*3+3]
         k=("red" if r>150 and r>g+60 and r>bl+60 else
            "cyan" if g>100 and bl>130 and g>r+45 and bl>r+55 else
            "green" if g>150 and g>r+60 and g>bl+60 else
-           "yellow" if r>150 and g>130 and bl<90 else None)
+           "yellow" if r>150 and g>130 and bl<90 else
+           "magenta" if r>150 and bl>150 and g<100 else None)
         if k:pts[k].append((n%W,n//W))
     result={}
     for k,xy in pts.items():
@@ -106,21 +107,26 @@ def close(s,o):
 def grade():
     m={x:0.0 for x in METRICS}
     details={}
-    inputs=[ROOT/p for p in ("input.mp4","plan.json","output.mp4","output.mp4.receipt.json","qa.md","fixture.py")]
+    inputs=[ROOT/p for p in ("input.mp4","plan.json","output.mp4","output.mp4.receipt.json","qa.md","fixture.py","admission.json")]
     if not all(p.is_file() and not p.is_symlink() for p in inputs):return m,details
-    src,planf,out,receip,fqa,fixture=inputs
+    src,planf,out,receip,fqa,fixture,admission=inputs
     try:
         p=strict_json(planf.read_text(encoding="utf-8-sig"));r=strict_json(receip.read_text(encoding="utf-8-sig"))
-        ssha=sha(src);psha=sha(planf);osha=sha(out)
+        a=strict_json(admission.read_text(encoding="utf-8-sig"))
+        ssha=sha(src);psha=sha(planf);osha=sha(out);asha=sha(admission)
         # Regenerate the trusted text-only synthetic fixture independently in a disposable
         # folder on this machine. Rehashing edited source+plan cannot turn it into the admitted source.
         with tempfile.TemporaryDirectory(dir=ROOT) as truth:
             subprocess.run([sys.executable,str(TASK/"environment"/"fixture.py")],cwd=truth,
                            check=True,capture_output=True,timeout=60)
+            av,at=probe(Path(truth)/"input.mp4")
             expected_source=sha(Path(truth)/"input.mp4")
         m["source_provenance"]=float(p["source_id"]=="synthetic-duet-001" and p["source_sha256"]==ssha==expected_source
             and p["authorization"]=="synthetic-authorized" and p["publication"] is False
-            and sha(fixture)==sha(TASK/"environment"/"fixture.py"))
+            and sha(fixture)==sha(TASK/"environment"/"fixture.py")
+            and type(a) is dict and set(a)=={"schema","coverage","source_sha256","source"}
+            and same_integer(a["schema"],1) and a["coverage"]=="full-recording" and a["source_sha256"]==expected_source
+            and receipt_streams(a["source"],av,at))
         ss,st=probe(src);os_,ot=probe(out)
         source_claim=receipt_streams(r["source"],ss,st)
         output_claim=receipt_streams(r["output"],os_,ot)
@@ -130,11 +136,16 @@ def grade():
             and r["plan_sha256"]==psha and r["output_sha256"]==osha and r["publication"] is False
             and r["authorization"]==p["authorization"] and r["audio"]==p["audio"]
             and r["grade"]==p["grade"] and r["keyframes"]==p["keyframes"] and r["review"]==p["review"]
-            and source_claim and output_claim)
+            and source_claim and output_claim and a["source_sha256"]==ssha
+            and receipt_streams(a["source"],ss,st) and r["admission_sha256"]==asha
+            and r["coverage"]=="full-recording"
+            and set(r["source_interval"])=={"start_frame","end_frame_exclusive"}
+            and same_integer(r["source_interval"]["start_frame"],0)
+            and same_integer(r["source_interval"]["end_frame_exclusive"],N))
         sv=next(x for x in ss if x["codec_type"]=="video")
         ov=next(x for x in os_ if x["codec_type"]=="video")
         oa=[x for x in os_ if x["codec_type"]=="audio"]
-        m["video_timeline"]=float(len(st)==len(ot)==N and st==ot and all(abs(t-i/30)<.0001 for i,t in enumerate(ot))
+        m["video_timeline"]=float(len(st)==len(ot)==N and at==st==ot and all(abs(t-i/30)<.0001 for i,t in enumerate(ot))
             and all(v["width"]==W and v["height"]==H and v["r_frame_rate"]=="30/1" and abs(float(v["duration"])-4)<.005 for v in (sv,ov)))
         ac,head=audio(src);bc,lead=audio(out)
         expected=[t+.375 for t in ac if t+.375<4]
@@ -149,7 +160,14 @@ def grade():
         details["pixels"]={str(i):{k:{"source":s[k],"output":o[k]} for k in s} for i,(s,o) in checks.items()}
         # At wide moments the input markers, both visible actors, and the foreground pixels stay visible.
         wide=all(o["green"][0]>=60 and o["red"][0]>0 and o["cyan"][0]>0 for i,(s,o) in checks.items() if i in (0,60,69,75,119))
-        m["wide_close_duet"]=float(wide and all(close(*checks[i]) for i in (30,45,100)))
+        # All twelve lead-in frames must retain the scene and its unique visual slate.
+        # A single wide first frame followed by an immediate punch-in is not a wide lead-in.
+        opening=[(stats(sf[i]),stats(of[i])) for i in range(12)]
+        lead_in=all(s["magenta"][0]>=180 and o["magenta"][0]>=150
+                    and o["green"][0]>=60 and o["red"][0]>0 and o["cyan"][0]>0 for s,o in opening)
+        details["wide_opening_frames"]=sum(1 for s,o in opening if s["magenta"][0]>=180 and o["magenta"][0]>=150
+                                         and o["green"][0]>=60 and o["red"][0]>0 and o["cyan"][0]>0)
+        m["wide_close_duet"]=float(wide and lead_in and all(close(*checks[i]) for i in (30,45,100)))
         unknown=any(x.get("status")=="unknown" and x["start_frame"]<=60 and x["end_frame"]>=75 for x in p["review"])
         m["unknown_overlap_preserved"]=float(unknown and r["review"]==p["review"] and all(checks[i][1]["yellow"][0]>=300 for i in (60,69,75)))
         # Sample the clear dark background at opening. A mild grade brightens without clipping.

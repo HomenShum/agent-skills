@@ -74,6 +74,37 @@ def probe(path):
             "frame_count": len(pts), "duration": dur, "pts": pts,
             "video_codec": v.get("codec_name"), "audio": audio}
 
+def admit(source, manifest):
+    """Freeze the original before any working-copy preprocessing."""
+    source,manifest = source.resolve(),manifest.resolve()
+    if not source.is_file() or source == manifest or manifest.exists():
+        raise ValueError("original file and new admission manifest path required; refusing overwrite")
+    digest = sha(source)
+    info = probe(source)
+    if sha(source) != digest:
+        raise ValueError("original changed during admission")
+    record = {"schema":1,"coverage":"full-recording","source_sha256":digest,"source":info}
+    raw = (json.dumps(record,indent=2,allow_nan=False)+"\n").encode("utf-8")
+    with manifest.open("xb") as f:
+        f.write(raw)
+    return hashlib.sha256(raw).hexdigest(),record
+
+def check_admission(manifest, pinned_digest, source_digest, info):
+    if not manifest.is_file():
+        raise ValueError("admission manifest missing; admit the authorized original before editing")
+    raw = manifest.read_bytes()
+    if hashlib.sha256(raw).hexdigest() != pinned_digest:
+        raise ValueError("admission digest mismatch; do not regenerate it from a working copy")
+    record = strict_json(raw.decode("utf-8"))
+    if (type(record) is not dict or set(record)!={"schema","coverage","source_sha256","source"}
+            or type(record["schema"]) is not int or record["schema"]!=1 or record["coverage"]!="full-recording"):
+        raise ValueError("invalid full-recording admission")
+    if record["source_sha256"] != source_digest:
+        raise ValueError("input is not byte-identical to admitted original; no pretrim or replacement")
+    if json.dumps(record["source"],sort_keys=True,allow_nan=False)!=json.dumps(info,sort_keys=True,allow_nan=False):
+        raise ValueError("input stream or decoded timeline differs from admission")
+    return record["source"]
+
 def num(v, low, high, name):
     if type(v) not in (int,float) or not math.isfinite(v) or not low <= v <= high:
         raise ValueError("invalid " + name)
@@ -146,16 +177,17 @@ def interp(keys, field):
         out = f"if(lte(on,{b['frame']}),{v},{out})"
     return out
 
-def render(source, plan_path, output):
-    source,plan_path,output = (p.resolve() for p in (source,plan_path,output))
+def render(source, plan_path, output, manifest, pinned_digest):
+    source,plan_path,output,manifest = (p.resolve() for p in (source,plan_path,output,manifest))
     receipt_path = output.with_suffix(output.suffix+".receipt.json")
     temp = output.with_name(output.stem+".partial"+output.suffix)
     if not source.is_file() or not plan_path.is_file() or output.suffix.lower() != ".mp4":
         raise ValueError("local source/plan and MP4 output required")
-    if source in (output,temp,receipt_path) or any(p.exists() for p in (output,temp,receipt_path)):
+    if source in (output,temp,receipt_path) or manifest in (output,temp,receipt_path) or any(p.exists() for p in (output,temp,receipt_path)):
         raise ValueError("refusing overwrite of source or output")
     before = sha(source)
     info = probe(source)
+    original = check_admission(manifest,pinned_digest,before,info)
     plan = strict_json(plan_path.read_text(encoding="utf-8-sig"))
     w,h,mode,offset,g,ks = validate(plan,source,info)
     fps,N,dur = info["fps"],info["frame_count"],info["duration"]
@@ -187,10 +219,11 @@ def render(source, plan_path, output):
     try:
         run(args)
         result=probe(temp)
-        if sha(source)!=before:
-            raise ValueError("source changed during export")
-        if result["frame_count"]!=N or result["fps"]!=fps or result["pts"]!=info["pts"] or (result["width"],result["height"])!=(w,h):
-            raise ValueError("decoded output video timing or dimensions did not match")
+        if sha(source)!=before or sha(manifest)!=pinned_digest:
+            raise ValueError("source or admission changed during export")
+        if (result["frame_count"]!=original["frame_count"] or result["fps"]!=original["fps"]
+                or result["pts"]!=original["pts"] or (result["width"],result["height"])!=(w,h)):
+            raise ValueError("decoded output video timing or dimensions did not match admitted original and plan")
         a=result["audio"]
         if mode=="original" and (not a or not math.isfinite(a["duration"]+a["start"]) or abs(a["duration"]-dur)>.025 or abs(a["start"])>.001):
             raise ValueError("output audio timeline did not match; do not publish")
@@ -199,6 +232,8 @@ def render(source, plan_path, output):
         temp.rename(output)
         receipt={"schema":1,"source_id":plan["source_id"],"source_sha256":before,"plan_sha256":sha(plan_path),
                  "output_sha256":sha(output),"source":info,"output":result,"audio":plan["audio"],
+                 "admission_sha256":pinned_digest,"coverage":"full-recording",
+                 "source_interval":{"start_frame":0,"end_frame_exclusive":original["frame_count"]},
                  "grade":g,"keyframes":ks,"review":plan["review"],"publication":False,
                  "authorization":plan["authorization"],"review_verdict":"pending",
                  "ffmpeg":run(["ffmpeg","-version"]).decode(errors="replace").splitlines()[0],
@@ -211,12 +246,26 @@ def render(source, plan_path, output):
 
 if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--admit",nargs=2,type=Path,metavar=("ORIGINAL","MANIFEST"),
+                   help="Freeze the authorized original before preprocessing; print the digest to retain independently.")
+    p.add_argument("--admission",type=Path,help="Manifest made from the authorized original")
+    p.add_argument("--admission-sha256",help="Independently retained admission digest")
     for name in ("source","plan","output"):
-        p.add_argument(name,type=Path)
+        p.add_argument(name,type=Path,nargs="?")
     a=p.parse_args()
     try:
-        r=render(a.source,a.plan,a.output)
-        print(json.dumps({"output_sha256":r["output_sha256"],"frame_count":r["output"]["frame_count"],"duration":r["output"]["duration"],"verdict":r["review_verdict"]}))
+        if a.admit:
+            if any((a.source,a.plan,a.output,a.admission,a.admission_sha256)):
+                p.error("--admit ORIGINAL MANIFEST is a separate pre-edit operation")
+            digest,record=admit(*a.admit)
+            print(json.dumps({"admission_sha256":digest,"source_sha256":record["source_sha256"],
+                              "frame_count":record["source"]["frame_count"],"duration":record["source"]["duration"]}))
+        else:
+            if not all((a.source,a.plan,a.output,a.admission,a.admission_sha256)):
+                p.error("full-recording render requires source plan output --admission MANIFEST --admission-sha256 PIN; first admit the authorized original")
+            r=render(a.source,a.plan,a.output,a.admission,a.admission_sha256)
+            print(json.dumps({"output_sha256":r["output_sha256"],"frame_count":r["output"]["frame_count"],
+                              "duration":r["output"]["duration"],"coverage":r["coverage"],"verdict":r["review_verdict"]}))
     except (ValueError,KeyError,TypeError,AttributeError,OverflowError,OSError,subprocess.SubprocessError) as e:
         print(f"Render held: {e}",file=sys.stderr)
         sys.exit(1)
