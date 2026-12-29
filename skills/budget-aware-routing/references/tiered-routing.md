@@ -22,6 +22,8 @@ One set of picks on that date. It is an example, not a permanent default: model 
 | Intermediate review | claude-sonnet-5-6 and gpt-6.2-sol, both at medium effort |
 | Final gate | claude-opus-5-6, claude-fable-5-2 and gpt-6.3-astra |
 
+In that example (updated 2026-12-28), when usage balancing moves Implement work to Codex, the router runs gpt-6.3-astra, this setup's default Codex model, instead of Opus. A caller who names a model keeps that model.
+
 ### Review rules
 
 Start the final gate only when both intermediate reviewers passed the same target with the same review prompt. Discard earlier passes when a review starts again, so a run that breaks off cannot leave an old pass behind. Identify the target by a commit or a hash of the files, and check it again after the review. Every reviewer ends with one verdict line. A missing, unclear or contradictory verdict counts as a fail.
@@ -47,7 +49,7 @@ Keep a small local file for each authorized project/account pool, shared only by
 - Use each account at most once per call. Tell the second attempt to inspect partial work first and not to repeat side effects.
 - If both accounts are at a limit, stop with a distinct exit code and the earliest reset. Do not swap in a weaker model for a gate.
 
-Favor accounts with capacity and an upcoming reset when the task allows a choice. If no reset is near and capacity is tight, use efficient models for routine work. Keep each required reviewer. Move work away from its usual account for extra headroom only when every quota window on the alternate account has a known reading.
+Favor accounts with capacity and an upcoming reset when the task allows a choice. If no reset is near and capacity is tight, use efficient models for routine work, or move the work to another account that has capacity, as in the dated example above. Keep each required reviewer. Move work away from its usual account for extra headroom only when every quota window on the alternate account has a known reading.
 
 ## Stay on the subscription
 
