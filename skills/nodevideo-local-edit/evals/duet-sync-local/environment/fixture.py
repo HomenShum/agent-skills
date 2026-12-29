@@ -12,6 +12,8 @@ def picture(i):
                 at=(yy*W+xx)*3
                 b[at:at+3]=bytes(c)
     box(3,3,7,7,(30,230,40));box(182,3,7,7,(30,230,40))
+    if i<12:
+        box(20,91,29,10,(230,30,220)) # unique contextual lead-in marker, absent once choreography starts
     drift=round(10*math.sin(i/17))
     box(62+drift,29,18,52,(230,40,40))
     box(108+drift,29,18,52,(35,190,225))
