@@ -94,7 +94,7 @@ A command-line engine can pick up an API key or a cloud account from the shell t
 | Action | Rule |
 |---|---|
 | Reversible or draft work inside the brief | Carry out the top recommendation. Report it afterward. |
-| A failed check, a `revise` verdict, or engines that disagree | Do not ask the owner. Start [the closed loop](#part-4-the-closed-loop) at once, from the first failure. |
+| A failed check, a `revise` verdict, or engines that disagree | Do not ask at the first failure unless a true gate applies. Start [the closed loop](#part-4-the-closed-loop) at once, from the first failure. |
 | Merge, publish, send, delete, spend above the cap, write to production | Wait for explicit approval of that exact action. Silence, refusal or a missing reply gives no permission. |
 | An action the brief forbids | Do not do it. No number of engines can vote it in. |
 
@@ -215,6 +215,8 @@ Show what changed for the user. Include visual evidence wherever it helps a revi
 - Add [decision lineage](decision-lineage.md) to the map. Show which feedback and preferences led to each design choice, which skill rule changed and where the user sees the result.
 - For agent behavior, show which prompts select skills, which tools they call and what each agent receives. Trace major decisions in a decision tree. Label each branch with its condition, evidence and outcome.
 
+Only the authorized lead publishes evidence to the authorized destination and audience on the exact head; workers return it privately for independent review. Capture allowed pre-merge proof now and record unreachable live checks as blocked (never passed).
+
 Before attaching or linking anything to a public PR, sanitize the text, images, video frames, audio, metadata and link targets. Remove credentials, identifiers, private paths, sensitive inputs and hidden details. Inspect the exported copy. Keep originals private. If safe evidence cannot demonstrate the result, keep the gate open. Label illustrations and synthetic examples separately from live proof.
 
 #### Automatic merge
@@ -315,7 +317,7 @@ sequenceDiagram
         L->>F: diff and all check attempts, permitted report last
         F->>L: final-fable.md
     end
-    loop Until every check passes and both reviewers accept
+    loop Until checks pass and reviewers accept or a true gate is reached
         L->>A: failing case, new session
         L->>F: failing case, new session
         A->>L: diagnosis and one fix
@@ -376,7 +378,7 @@ Outside the launcher, you may continue with one initial plan if no second sessio
 - Each verdict names one revision. A later edit cancels the verdict for whatever it touched. Compare the revision in the verdict with the live one before you report. A hash of the diff works as a name when nothing is committed.
 - "Cannot judge", a missing verdict, two verdicts in one answer or a verdict for another revision is not a failed check, and it is not a review either. Repair the evidence and start new reviews. Leave the change as it is.
 - A blocking gap goes to the engine cluster in part 4 as a named case, not to the executor as a rewrite request. If a reviewer makes the fix itself, it becomes the writer, and another session reviews that fix.
-- Keep going until every check passes. Part 4 says how, and what a round limit or an expiry means.
+- Keep going until every check passes or a true gate applies. Part 4 says how, and what a round limit or an expiry means.
 - For work that will be published or is hard to undo, add a cold review: fresh sessions that neither planned nor executed, and that get the goal and the final files only.
 
 ## Part 4: the closed loop
@@ -446,6 +448,7 @@ The cluster starts without a new instruction from the owner, and it talks only t
 A true gate is one of these:
 
 - the owner's round limit, spend cap or deadline is reached;
+- a finding remains open after three fix rounds and one different eligible engine's attempt (the [lane loop](autonomous-lane-loop.md));
 - the next step sends something outside, merges, publishes, deletes or cannot be undone;
 - the next step needs an approval, a login or access that only the owner can give;
 - a case proves that the owner's own requirements cannot all be true, and a second engine confirms it.
@@ -478,7 +481,7 @@ A brief's author line counts as a written source for limits the author introduce
 | A stage ended in a few seconds with no result | Wrong command-line tool, wrong model name or no login | Fix the cause, then start a new stage name |
 | Exit code 0, and an empty or unchanged result | The tool ended without a new answer | It failed, and the run record says so. Do not read the old text as the answer. |
 | The executor stops after a new failed check | The failed revision still needs both reviews | Keep the recorded diff. Restore those exact bytes if needed. Resume with `START=review`. Finish both reviews and obtain both diagnoses before another edit. Ignore any stale executor report. |
-| A check fails or a reviewer says "revise" | The work is not finished | Start any missing reviews. Finish both before diagnosis, as in part 4. Do not ask the owner what to do. |
+| A check fails or a reviewer says "revise" | The work is not finished | Start any missing reviews. Finish both before diagnosis, as in part 4. Do not ask at the first failure; the per-finding escalation rule still applies. |
 | The same case fails again after a fix | The diagnosis was wrong | The cluster runs again. Each new diagnosis says why the last fix did not hold. |
 | The coordinator's round limit or expiry is reached | A checkpoint | Change the approach, write the reason, and continue |
 | The owner's round limit, spend cap or deadline is reached | A true gate | Save the state and ask for that one thing. After approval, use the [restart command](lane-templates.md) recorded in `STATUS.md`. |

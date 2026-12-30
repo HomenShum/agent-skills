@@ -57,7 +57,7 @@ Next checkpoint: <date, time, zone>, set by <role>, who then reads the state, wr
 ## May change / ask first
 - May change: <folders, branch pattern>
 - Ask a person: <merge, send, delete, paid run, production write>
-- Do not ask a person: how to handle a failed check. Freeze the first failed revision. Finish both reviews before two fresh sessions diagnose it independently. One writer reads both plans and makes one fix. Repeat every check and both fresh reviews on each new revision.
+- Do not ask a person at the first failed check unless a true gate applies; follow per-finding escalation. Freeze the first failed revision. Finish both reviews before two fresh sessions diagnose it independently. One writer reads both plans and makes one fix. Repeat every check and both fresh reviews on each new revision.
 
 ## Tasks
 | Id | Task | Owner (one) | Branch and worktree | Status | Evidence | Next action |
@@ -122,3 +122,5 @@ Synthetic values:
 - Keep every raw observation, not only the average.
 - When `candidate_revision` changes, the old checks no longer count for it.
 - A comparison needs both revision fields. Write `null` for one that you do not know. Without a known `candidate_revision`, no check of the comparison is `passed`.
+
+Follow the [autonomous lane loop](autonomous-lane-loop.md): after three fix rounds and one different eligible engine, return the still-open finding to the owner. No new permission is granted.

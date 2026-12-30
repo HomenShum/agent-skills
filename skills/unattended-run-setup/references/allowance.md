@@ -1,0 +1,3 @@
+# Included allowance
+
+Stop an engine at its included-plan cap. Check sanctioned free usage before an authorized capacity check; a stored reset alone never restores capacity. Bind quota to verified account; clear old readings on identity change. Keep personal/employer account pools separate. No paid probe, overflow, cross-pool failover or inherited standing permission. Ask before the owner's total approval threshold (for example $1 including fees, linked and recurring charges); stricter gates and specific paid-inference authorization still apply. This skill is not a meter, router or permission grant.

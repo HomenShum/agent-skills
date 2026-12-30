@@ -19,3 +19,5 @@ Reviewers read top-down. A decision or a missed failure that sits at the end of 
 - [ ] `python3 skills/bluf-notes/scripts/lint_output_style.py` exits 0 on the two examples in `references/chat-replies.md` and exits 1 on a reply that puts a decision after Done? or drops a because.
 - [ ] `python3 scripts/validate_repo.py` exits 0.
 - [ ] `python3 -m unittest discover -s tests` exits 0.
+
+Synthetic evidence plan: local terminal screenshot of a missing-because lint case, exact command and expected exit 1. Return it privately.

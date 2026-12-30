@@ -47,3 +47,5 @@ See the [worked example](examples/worked.md).
 - A transcript can pass while the voice sounds wrong: flat, clipped or mispronounced. Listen to it once.
 - A clip shows one path through a page. It is a demonstration, not a test of the feature.
 - Nothing here publishes or sends the clip. Sharing it is a separate decision.
+
+Open with a verified payoff, slow down for evidence, finish with limits. Use [natural narration](references/natural-voice.md); a clip explains a result, not a missing test.

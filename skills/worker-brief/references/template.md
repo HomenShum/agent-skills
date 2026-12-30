@@ -17,3 +17,9 @@
 
 - [ ] <check that can pass or fail, with a command or source>
 - [ ] <check>
+
+## Optional evidence plan
+
+| Claim | Visual | Authorized source | Steps/command | Expected result |
+|---|---|---|---|---|
+| <claim> | <capture or trace> | <source> | <steps> | <result> |

@@ -22,3 +22,5 @@ When a check could stand in for the owner on a Tier 2 item, write the proposal: 
 ## Stop conditions
 
 Stop and hand back to the owner after three blocked gates in a row on the same action, or when a reviewer finding cannot be reproduced either way. Repeated retries on a blocked action are a signal, not a puzzle.
+
+For an already authorized reversible Tier 0 choice, pick the best evidenced option and record it. Tier 1 still needs the full gate, and Tier 2 is owner-only. Unknown live trigger, private content, stale references, unresolved cost or a denied action holds release. Never inherit another project's permissions.

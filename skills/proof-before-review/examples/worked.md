@@ -9,3 +9,5 @@ Review statement: “120 selected tests passed in isolation. A concurrent-run re
 Name the revisions in that statement. For this teaching scene they are baseline `aaa1111`, merge-base `aaa1111`, and tip `bbb2222`, all invented labels. The isolated unit run is a lower-level check. It is not proof of a running API. If the fixture also contained an unmerged parent change, say so and name that parent; do not present the result as isolated proof of this diff alone.
 
 Do not say “all tests pass” or approve based on the single-run result. The fixture packet in this folder is synthetic bookkeeping, not a receipt for those 120 tests. Queued CI on a later commit would not make this review green.
+
+Synthetic: a branch preview is labeled staged and indexed on the exact candidate. The required live check stays blocked until authorized execution; the worker returns evidence privately, and only the authorized lead may publish after review.

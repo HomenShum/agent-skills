@@ -32,3 +32,5 @@ Read it first and do not edit while checking. Mark each check pass, fail or not 
 10. The page says when it was last checked, and later updates are reflected in the summary. A summary contradicted by an appended log fails.
 
 Report a table of check, result and reason, then the top three fixes in priority order. Fix only when you are allowed to edit; otherwise hand the list to the owner.
+
+Open with verified result, then problem, action, evidence and limits. Use only checked numbers and natural language, not invented hooks; a short status needs no full report. Preserve source labels and privacy gates.

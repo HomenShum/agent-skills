@@ -48,7 +48,7 @@ Work already in progress nearby: <sessions or branches, or "none found on <date>
 - [ ] For pull requests (PRs), the authorized workflow automatically marks eligible drafts ready for review after delegated multi-engine pre-review, live quality assurance and all required checks pass. Verify live evidence in the PR body and artifacts for the latest PR or stack heads first.
 
 Decision rule: <for example, use the measured result, then the safer reversible option if tied>. The executor applies the rule without voting.
-On any failed check or rejection, freeze the revision and finish both reviews. Then two planners diagnose the failure separately. The executor reads both plans and makes one fix. Repeat all checks and both reviews until all pass on the same revision. Do not ask the owner how to handle it.
+On any failed check or rejection, freeze the revision and finish both reviews. Then two planners diagnose the failure separately. The executor reads both plans and makes one fix. Repeat all checks and both reviews until all pass on the same revision or a true gate applies. At the first failure do not ask the owner; follow the per-finding escalation rule.
 Change the approach after: <number> failed rounds. Source: coordinator, a checkpoint and not an end.
 Owner's hard limits: <round limit, spend cap, deadline with zone, or "none given">. Source: owner.
 Only the owner can: <merge, send, publish, or other approval>.
@@ -209,7 +209,7 @@ Next: <repair and owner, or remaining approval or merge gate>.
 
 ## Message to the owner
 
-A ticket comment records progress separately. For publication, wait for an explicit yes on the verified revision. Silence or refusal leaves it unpublished. Only these two messages ask the owner for something, or say that the work has ended. A failed check is never a reason for a third kind.
+A ticket comment records progress separately. For publication, wait for an explicit yes on the verified revision. Silence or refusal leaves it unpublished. Only these two messages ask the owner for something, or say that the work has ended. A first failed check is not a new approval request; a finding that reaches the owner under the per-finding escalation rule is a true gate.
 
 ```markdown
 This is what we're shipping: <deliverable> at <revision>.
@@ -556,7 +556,7 @@ done
 ```
 
 - **Only the owner can cap rounds.** Set `owner_rounds` to the last permitted round, or `0` for no cap. The last permitted round can finish, including its reviews. A retry keeps its round number. From the first failure on, two planners diagnose every failure separately before the next fix. Each stage is a new session.
-- **`checkpoint` is the coordinator's number,** for example 2. After that many failed rounds, and again after each further set, the planners must recommend a different approach. The loop continues by itself, and nobody asks the owner.
+- **`checkpoint` is the coordinator's number,** for example 2. After that many failed rounds, and again after each further set, the planners must recommend a different approach. The loop continues within owner limits and the per-finding escalation rule.
 - **An execution without a change, new failure or verified exception stops with exit code 1.** The launcher compares the final diff with the saved start of the round. If an interrupted executor already made the edit, its retry can just verify it and write the report. The coordinator reads why, for example a `BLOCKED` line, removes the cause and resumes. For a round with review findings alone, only a verified disproof can justify another review without an edit. Both verified diagnoses must explain why every finding was wrong and use `"fix": "Finding disproved"` for each one. The coordinator checks that reasoning. If all checks passed and any earlier interruptions were resolved, resume with `START=review` for two fresh reviews. A restart alone never supplies that evidence.
 - **Restoring a failed revision cannot pass.** Suppose a check failed on A. Both reviewers then rejected B. Restoring A and passing the checks still leaves the failure on A. Before saving a clean revision for review, the launcher checks all recorded attempts on those exact bytes. Any real check failure blocks acceptance, even on a review-only resume. This includes a failing exit saved before the recorder stopped. If the launcher stopped before saving the revision, retry with `START=execute` and a different revision. The launcher checks the history again before and after review. If an older launcher already froze the restored revision as a clean repair, preserve that lane and carry the failures into a new lane for a different fix. A new failure still requires both reviews and both diagnoses.
 - **A verdict counts only on the first line,** and only if the answer holds no second one. A second verdict label or a different revision on the verdict line gives `unclear`. The coordinator must read the rest for contradictions before acting on an acceptance. If either verdict is unclear, keep the same revision even if a check failed or the other reviewer requested changes. Repair the evidence and resume with `START=review` to repeat the checks and both reviews.
@@ -616,3 +616,5 @@ python3 <skill-folder>/scripts/progress.py <full-path-to-lane>
 - It returns a nonzero exit code when a stage fails to run, so `&&` stops the chain. It does not read verdicts. The evidence gate in part 4 does.
 - When it is interrupted, it asks the command and everything in its process group to stop, and asks again what is left. After five seconds it ends the rest by force. It records the stage as failed only then, so a recorded stage no longer writes. If something still runs, the record says so. It cannot see a process that moved to a group of its own, and it records nothing if the runner itself is killed by force. In both cases, look at the running processes before you start another writer.
 - It checks `STOP` and the launcher’s deadline before starting the command. It cannot time out a running command, track spending, verify the billed account, lock a branch or choose a permission mode.
+
+Follow the [autonomous lane loop](autonomous-lane-loop.md) for per-finding escalation, exact-head QA and gap ownership. Earlier hard limits always win.

@@ -38,7 +38,7 @@ Check recent results and availability. [Turn recurring fixes into tested executa
 
 ### Keep linked tickets current
 
-List all linked issue tracker IDs (for example, Jira) in every lane or cluster brief. At each milestone and recurring run, the coordinator or designated routine [checks each ticket](references/coordination-protocol.md#ticket-updates). With permission, sync its status and add one short, dated **Antecedent -> Action -> Advancement** comment linking the exact pull request, commit or evidence. Never guess or comment on no-op runs. Hand off pending updates.
+List linked ticket IDs. At each milestone or run, [check each ticket](references/coordination-protocol.md#ticket-updates). With permission, sync status and add a short dated **Antecedent -> Action -> Advancement** comment linking exact evidence. Never guess or comment on no-op runs. Hand off pending updates.
 
 ### Coordinated work
 
@@ -64,7 +64,7 @@ Keep reports immutable. Coordinators log reviews and ticket updates in `HANDOFF.
 4. Alternate baseline and candidate. Verify identical output.
 5. Review that revision, record results and clean up.
 
-[Bounded routines](references/bounded-routines.md) may find no optional improvement.
+Use [bounded routines](references/bounded-routines.md) or the [lane loop](references/autonomous-lane-loop.md). Optional improvements may be absent.
 
 ## 5. Verify, and close the loop
 
@@ -72,13 +72,13 @@ Freeze the revision on **every** failed check or rejection. Finish both independ
 
 1. Two planners independently diagnose and recommend one fix each.
 2. The executor reads both diagnoses, follows the rule and fixes once.
-3. The executor and coordinator rerun **every** check. Two fresh, independent reviewers must examine every attempt and accept that same revision.
-4. Repeat until every check passes. At your own round count or expiry, change approach and continue.
+3. Executor and coordinator rerun **every** check; two fresh independent reviewers must accept each revision.
+4. Repeat until checks pass or a true gate. Follow the [per-finding escalation rule](references/autonomous-lane-loop.md); earlier owner limits win.
 
 Retries never erase failures. Never weaken, skip or relabel checks. Return only with:
 
 - **a verified deliverable:** "This is what we're shipping", with the revision and evidence; or
-- **a true gate:** an owner-set cap, deadline or round limit, an external send, a merge or approval, an irreversible step, access only the owner has, or conflicting owner requirements proven by a case and confirmed by a second engine. Ask for that one action. If a check still fails, say "not ready".
+- **a true gate:** a finding reaching the owner under the lane loop, an owner-set cap, deadline or round limit, an external send, a merge or approval, an irreversible step, access only the owner has, or conflicting owner requirements proven by a case and confirmed by a second engine. Ask for that one action. If a check still fails, say "not ready".
 
 ### Review
 

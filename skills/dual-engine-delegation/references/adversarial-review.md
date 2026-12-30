@@ -51,3 +51,5 @@ Not checked: <list>
 - Before you publish, consider a cold review by sessions that took no part in planning or execution. See the [coordination protocol](coordination-protocol.md).
 
 Review is not a replacement for tests, and an accepted review is not approval to merge.
+
+Ask concrete yes/no checks tied to user outcome and exact revision. Use report-only review workers (no edits). Fresh independent reviewers count only under declared model and independence gates; if a required model is capped, an eligible substitute must meet the declared gate.

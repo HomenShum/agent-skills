@@ -27,3 +27,5 @@ python3 skills/worker-brief/scripts/lint_brief.py path/to/brief.md
 The checker exits 1 when a heading is missing, Why is empty, a guardrail has no `because`, Done means has no testable check, or the Job section is more than half numbered how-to steps.
 
 See the [worked example](examples/worked.md) and a [template](references/template.md).
+
+Before dispatch include user outcome, expected and failing cases, and an evidence plan: claim, visual, authorized source, steps and expected result. Workers return proof privately; the authorized lead may publish after independent review. The lint still checks the original four-part format.

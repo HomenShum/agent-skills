@@ -11,3 +11,5 @@ Landing by branch name can accept code nobody reviewed. Bind evidence to an immu
 Synthetic illustration: review and CI passed on `bbb2222`. A new commit `fff6666` is on the branch. Landing waits until the required checks and review are rebound to `fff6666`, unless the declared gate explicitly treats that follow-up as covered. After merge, record landed. Deployed and live stay unproven until those surfaces are checked. Both SHAs are teaching labels.
 
 A longer public treatment of long-running requests and revision-bound handoffs is the setup kit document at <https://github.com/HomenShum/codex-claude-cursor-setup/blob/20c3c62f775e36560ab092e5b249b3da44a14fa6/docs/long-running-goals.md> (MIT), pin inspected 10 Nov 2026 and file presence rechecked 11 Nov 2026. That document is cited, not copied. This skill does not configure branch protection, and it does not modify the setup kit.
+
+Capture authorized pre-merge proof now; required live checks remain blocked until the authorized deployed surface is tested.

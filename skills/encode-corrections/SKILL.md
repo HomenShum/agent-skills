@@ -19,3 +19,5 @@ Re-explaining a correction in the next message does not fix the next session. Th
 This skill does not require a particular database. A chat-only correction with no retrievable record has not been encoded. It does not grant permission to edit another team's system of record.
 
 Use [the worked example](examples/worked.md).
+
+Put each approved rule into the skill, routine or host instruction actually read by the affected run, not only a chat or PR comment. Persistent rule changes still require appropriate owner authorization.

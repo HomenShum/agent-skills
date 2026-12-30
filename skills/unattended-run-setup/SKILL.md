@@ -58,3 +58,5 @@ A model may treat every "never" line as unbreakable. Where a person wants the fi
 Related: `host-loop-guards` (stall stops, hooks), `budget-aware-routing` (model and effort from a fresh read), `one-writer-handoff`.
 
 See the [synthetic worked example](examples/worked.md).
+
+Stop at included plan allowance; see the [allowance guidance](references/allowance.md).

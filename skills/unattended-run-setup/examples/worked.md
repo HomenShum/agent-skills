@@ -21,3 +21,5 @@ Next morning: the run stopped after two files with "Remaining: split lexer, upda
 ## Result to check
 
 The morning report lists 4 of 4 files, the passing test output, 11 renamed internal symbols, and one open item with its reason ("CI config references old path; ask-before rule, not edited").
+
+Synthetic: an included allowance ran out; the authorized free usage reading was checked and the lane held until an eligible account was available. No paid overflow.
