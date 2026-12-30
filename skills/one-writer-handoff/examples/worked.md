@@ -11,3 +11,5 @@ Handoff output: “API writer stopped at revision demo-v3 with a clean worktree.
 A docs typo can start on a sibling branch while demo-v3 is occupied. It does not push onto the API writer's branch. If the API writer's stop cannot be verified, the sibling session keeps reading.
 
 This is an example of what to verify, not evidence that a real process has stopped, and not a lock.
+
+Synthetic: the approved docs typo on a separate branch is dispatched when capacity is free, without waiting for another prompt.

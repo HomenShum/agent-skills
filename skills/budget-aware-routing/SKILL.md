@@ -24,3 +24,5 @@ Choose the model and the effort together for this task. A model name written in 
 For staged work across two subscription accounts (scan, build, review, final gate), see [tiered routing](references/tiered-routing.md).
 
 Use [the example](examples/worked.md). This repository supplies a routing method, not a live scheduler, a model lock, or a spend limiter.
+
+A stored reset is not restored capacity. Check sanctioned free usage first and restore roles only when the verified account has fresh included capacity; no paid probe or account-pool expansion. An independent stand-in counts only when its model meets the declared review gate, keeping reviewer count and independence.

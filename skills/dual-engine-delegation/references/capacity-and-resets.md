@@ -50,3 +50,5 @@ At 09:00 UTC on 2030-03-04, two routine edits are ready. The next checkpoint is 
 A can take both edits. Its two models share three slots, leaving one. B can take none even after its daily reset. Keep C for judgment. A news report that B dropped its weekly cap changes nothing until verified.
 
 If A's usage display still shows no refresh at noon and no new reset is confirmed by 15:00, stretch tokens. Use the one remaining slot only for ranked work that fits. Defer optional work and check the display again before expanding.
+
+Check sanctioned free usage before any authorized capacity check. Restore roles only on fresh included capacity tied to the same verified account. Unknown or paid paths stay blocked; no cross-pool failover.

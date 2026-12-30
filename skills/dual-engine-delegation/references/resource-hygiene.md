@@ -41,3 +41,5 @@ Then use `git worktree remove <worktree>` without a force option. If Git refuses
 Delete only what a tool can rebuild and nothing is using: package caches, build output, test caches. Look at the size and the content first. Do not remove databases, recordings, downloaded data, or anything you cannot name.
 
 Automatic cleanup is a separate permission. Without it, list the candidates with their sizes and ask.
+
+When the pre-start check is red, only small read-only diagnostics may run. New builds, full suites, installs and paid calls wait. Never stop a process without proven ownership and permission.

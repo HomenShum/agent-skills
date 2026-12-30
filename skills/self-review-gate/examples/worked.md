@@ -19,3 +19,5 @@ All names, numbers, and revisions here are invented.
 **Report.** "Merged pull request 7 (Tier 1). Tip 3f9c2a1, reviewed by another model, one finding fixed with a test, post-merge checks green on main."
 
 **What the gate would have refused.** The same pull request on a repository shared with a team is `shared-merge`: the checker prints `needs-owner (tier 2)` and exits 2 however green the checks are.
+
+Synthetic: choose and record one of two reversible layouts inside an authorized draft. Merge and release still follow their separate gates.

@@ -52,3 +52,5 @@ Exit 0 means act, 1 blocked, 2 needs the owner, 3 revert now. Add `--rerun --cwd
 Tier 2 work, product direction, or a choice the owner asked to make. A gate proves an action is safe to take. It does not prove it was the right thing to want.
 
 See the [worked example](examples/worked.md) and its [record](examples/gate-record.json).
+
+See [release holds](references/tiers.md).

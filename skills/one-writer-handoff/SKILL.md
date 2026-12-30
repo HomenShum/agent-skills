@@ -20,3 +20,5 @@ One writer owns a mutable branch at a time. Readers may run in parallel. Indepen
 - Keep candidate, reviewed, landed, deployed, and live-verified separate. Integrate in dependency order. Do not restack someone else's branch because it depends on yours.
 
 Use [the handoff contract](references/handoff.md), [revision binding](references/revision.md), and [the worked example](examples/worked.md). This is a coordination recipe. Unless a deployment ships and tests fencing, locks, and verified stop, this folder does not enforce them.
+
+Dispatch already approved independent work when capacity is available; otherwise queue it. Never overlap or restart an existing writer.

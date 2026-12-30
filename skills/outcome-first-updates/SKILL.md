@@ -32,3 +32,5 @@ When the update is a process with ordered steps, a split, and a merge, the `flow
 When a reader may lack prior domain or project context, apply `zero-context-plain-english`: explain every form, field number, section number, and acronym on first mention, and number sequential stages in trees while separating non-sequential reference branches.
 
 Use [the worked example](examples/worked.md). Match the recipient and channel rather than filling a template. This skill does not require a particular typography. A long answer that only needs scanning is a formatting pass, not a status.
+
+For short multi-lane updates, group verified, active/waiting and blocked items with exact links and dates. External messages remain drafts unless exact audience/channel, expiry and exclusions are separately approved under platform checks. Never inherit work-chat authority from another project; a declined or blocked send stays final.

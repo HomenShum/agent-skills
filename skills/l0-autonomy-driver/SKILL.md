@@ -59,3 +59,5 @@ When freeing disk space or cleaning artifacts:
 ## 7. Reporting Flow, Reading Psychology & Visual Storytelling
 
 Before writing any checkpoint or artifact, follow [the full reporting rules](references/reporting.md): chat checkpoint outlines, the separate Human View and Technical Record, the 5-layer interactive HTML story, and diagram, caption, and why-chain formatting.
+
+See [bounded companion coordination](references/companion-agent.md).

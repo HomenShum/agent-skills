@@ -47,7 +47,7 @@ Keep a small local file for each authorized project/account pool, shared only by
 - Keep a stream of work on one account, so its prompt cache stays warm. Place new streams by active runs and remaining usage.
 - Fail over only when the CLI itself reports a plan limit. A model answer that mentions limits is not a limit. Neither is a generic 429, an overload or a crash.
 - Use each account at most once per call. Tell the second attempt to inspect partial work first and not to repeat side effects.
-- If both accounts are at a limit, stop with a distinct exit code and the earliest reset. Do not swap in a weaker model for a gate.
+- If both accounts are at a limit, stop with a distinct exit code and the earliest reset. Do not swap in a weaker model for a gate. A fresh independent substitute counts only when it meets the declared model gate, reviewer count and independence rules.
 
 Favor accounts with capacity and an upcoming reset when the task allows a choice. If no reset is near and capacity is tight, use efficient models for routine work, or move the work to another account that has capacity, as in the dated example above. Keep each required reviewer. Move work away from its usual account for extra headroom only when every quota window on the alternate account has a known reading.
 
@@ -57,7 +57,7 @@ An inherited API key or provider switch can move a run onto a billed path withou
 
 ## Synthetic example
 
-Stream `docs-fix` runs on account A. Its next run stops with "session limit, resets 3:00 PM". The launcher records account A as capped until 3:00 PM, moves the stream to account B, and starts the second attempt with a note to inspect the working tree. At 2:00 PM a status job writes a reading for account A taken at noon, 60% used. The cap stays, because it was observed later. At 3:01 PM account A's usage reads as unknown and it can take new streams again.
+Stream `docs-fix` runs on account A. Its next run stops with "session limit, resets 3:00 PM". The launcher records account A as capped until 3:00 PM, moves the stream to account B, and starts the second attempt with a note to inspect the working tree. At 2:00 PM a status job writes a reading for account A taken at noon, 60% used. The cap stays, because it was observed later. At 3:01 PM account A's usage reads as unknown; do not restore roles on the clock alone. Check a sanctioned free usage surface and restore roles only on fresh confirmed included capacity for that verified account.
 
 ## Finish draft pull requests without stalling
 

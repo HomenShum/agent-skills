@@ -74,3 +74,5 @@ A Mermaid flowchart is useful when a reader wants to click through a graph. Do n
 - When a step has no code change, say so on the step: `data-diff="none"` and a reason.
 - The snippet for the current step lights up while the clock is in that step.
 - Copy the lines from `git show <commit>:<path>`. Do not retype them.
+
+An interactive walkthrough shows the goal, connected stage map, one stage at a time, real screen beside compact trace, human review and handoff. Support keyboard, visible focus and reduced motion; reuse authorized existing evidence.

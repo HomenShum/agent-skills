@@ -79,3 +79,5 @@ See the [worked example](examples/worked.md) and the [example page](examples/ret
 - Whether a reader understands it.
 
 A clean exit is a shape check. It is not a review of the change.
+
+See [interactive walkthroughs](references/layers.md).
