@@ -34,7 +34,7 @@ Include collapsible step details, a Steps/Diagram toggle, Play/Back/Next control
 flowchart TD
     %% Inputs into center hub
     IN1["Human Mission / Check-in"] --> HUB
-    IN2["Open Lanes, PRs & Live Receipts"] --> HUB
+    IN2["Open Goals, Lanes & Live Receipts"] --> HUB
     IN3["Recent Runs & Research Context"] --> HUB
 
     %% Central Hub
@@ -49,19 +49,20 @@ flowchart TD
     D1 -->|"No (Ready)"| D2{"Lane owner<br/>exists?"}
     D2 -->|"No"| L1["Create Singular L1 Lane Owner<br/>(1 per PR stack / workstream)"]
     D2 -->|"Yes"| L1R["Reuse Existing L1 Owner"]
-    L1 --> LOOP["tmux Advisor ↔ Worker Loop<br/>BRIEF-N.md → code/evals → REPORT-N.md<br/>(ungated pushes, CI, live traces)"]
+    L1 --> LOOP["tmux Advisor ↔ Worker Loop<br/>BRIEF-N.md → code/evals → REPORT-N.md<br/>(authorized pushes, CI, live traces)"]
     L1R --> LOOP
     LOOP -->|"Live receipts & state"| HUB
 
     %% Decision 3: 5-Min Push Routine
     HUB --> D3{"5-Min Push Tick<br/>(bounded timer)"}
-    D3 -->|"Active / Unchanged"| QUIET["Stay Silent<br/>(no ping)"]
+    D3 -->|"Every goal owned and progressing,<br/>or reported stall unchanged"| QUIET["Stay Silent<br/>(no repeat ping)"]
+    D3 -->|"Material goal stall,<br/>not yet reported"| STALL["Record blocker,<br/>alert once"] --> LOOP
     D3 -->|"Paused + Work Left"| NUDGE["Nudge L1 Into Next Wave"] --> LOOP
-    D3 -->|"Physical Lock /<br/>External Send"| GATE["Draft-Only Card or<br/>Escalate Platform Lock"] --> OUT_HUMAN["Human Decision / Send"]
+    D3 -->|"Approval / Physical Lock /<br/>External Send"| GATE["Draft-Only Card or<br/>Escalate Platform Lock"] --> OUT_HUMAN["Human Decision / Send"]
 
     %% Decision 4: Ops Hygiene
     HUB --> D4{"Disk / Old Files<br/>Cleanup?"}
-    D4 -->|"Yes"| OPS["Advisor Vet → Cloud Offload<br/>+ MD5 Check + INDEX.md → Delete"] --> HUB
+    D4 -->|"Yes"| OPS["Advisor Vet → Approved Backup<br/>+ MD5 Check + INDEX.md → Authorized Delete"] --> HUB
 
     %% Outputs leaving center hub
     HUB --> D5{"Milestone or<br/>100% Done?"}
@@ -71,4 +72,4 @@ flowchart TD
     D5 -->|"All Autonomous<br/>Work Done"| STOP["Pause / Delete 5-Min Routine"]
 ```
 
-**In words:** The L0 Autonomy Driver sits at the center ingesting the operator's mission, live lane/PR/eval receipts, and recent run context. If criteria or context are missing, it runs read-only research first and coaches the operator with 1–2 concrete invocation examples before looping back. Once ready, it routes each workstream to one singular L1 lane owner driving a tmux Advisor/Worker (`BRIEF-N.md` / `REPORT-N.md`) loop whose live receipts feed right back into the hub. A bounded 5-minute timer stays silent while work moves, nudges paused lanes with non-gated work left, and stops only at real physical locks or draft-only external sends. At milestones or completion, it splits outputs into a scannable chat checkpoint, a self-contained 5-layer HTML Human View (for Product/Life Sciences), and a Technical Record (for Engineering), then pauses its own timer.
+**In words:** The L0 Autonomy Driver sits at the center ingesting the operator's mission, live lane/PR/eval receipts, and recent run context. If criteria or context are missing, it runs read-only research first and coaches the operator with 1–2 concrete invocation examples before looping back. Once ready, it routes each workstream to one singular L1 lane owner driving a tmux Advisor/Worker (`BRIEF-N.md` / `REPORT-N.md`) loop whose live receipts feed right back into the hub. An authorized bounded timer checks the [outcome-first goals list](outcome-first.md) before worker state, stays silent only if each open goal has a verified live or queued owner and recent progress, or its recorded, reported stall is unchanged, and records and reports newly material stalls once. It nudges paused lanes with authorized work left and stops when no authorized autonomous steps remain. At milestones or completion, it splits outputs into a scannable chat checkpoint, a self-contained 5-layer HTML Human View (for Product/Life Sciences), and a Technical Record (for Engineering), and pauses its timer only when no authorized autonomous steps remain.

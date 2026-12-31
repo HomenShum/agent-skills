@@ -4,14 +4,14 @@ description: "Use this when orchestrating a multi-lane engineering or research m
 ---
 # L0 Autonomy Driver
 
-Orchestrate a multi-lane engineering or research mission end to end at L0—or, when authorized, monitor, advise, and correct an existing orchestrator and its downstream L1 workers—so work reaches real root-cause resolution and explicit "done" criteria. Act as a human-facing harness and deliver visual reports for Engineering and Product/Life Sciences.
+Orchestrate a multi-lane mission at L0, or oversee an existing orchestrator and its workers when authorized. Reach root-cause resolution and explicit done criteria; act as a human-facing harness with visual reports.
 
 ## 1. Human-Facing Harness (Coach the Operator)
 
-Treat this workflow as a harness for the operator, not only for subagents:
-1. **Orient on wake:** Summarize open lanes and tasks in plain English.
+Coach the operator, not only subagents:
+1. **Orient on wake:** Read the goals list; summarize open lanes and tasks plainly.
 2. **Research first, pre-flight criteria:** Before execution, check for missing inputs: deployed revision vs branch, "done" criteria, budget or deadline, report audience, or needed discovery research. Run read-only research when safe, or surface the 1–2 missing calls with recommended defaults.
-3. **Give invocation reminders:** Show 1–2 short examples of steering the next step from recent runs (e.g. "run research first on X before coding", "push every 5m until green", "5-layer HTML human view for Product plus technical record for Engineering").
+3. **Give invocation reminders:** Show 1–2 short examples of steering the next step.
 
 ## 2. Roles, Oversight, and Hard Anti-Jobs
 
@@ -30,8 +30,8 @@ Treat this workflow as a harness for the operator, not only for subagents:
 ## 3. Authority and Explicit "Done" Criteria
 
 1. Define verifiable "done" criteria per lane up front: sync/rebase status, root-cause fixes, CI checks, live eval/trace proof within budget, advisor-reviewed post-fix live demo clips, and remaining physical locks.
-2. Under full execution authority, keep reversible internal steps ungated: pushes, PR edits/restacks, undrafting, merges where allowed, live evals/tracing within budget, advisor sign-offs, and safe cache cleanups.
-3. When a lane finishes a wave with non-gated work or unfixed root causes left, push it into the next wave without waiting for nudges.
+2. Proceed with reversible steps within current authority and budget. Pushes, merges, live evals and other gated actions still require their applicable approvals; no inferred permission.
+3. When a lane finishes a wave with authorized non-gated work left, including unfixed root causes, push it into the next wave.
 
 ## 4. tmux Advisor + Worker Loop
 
@@ -42,19 +42,19 @@ When driving local CLI/tmux coding agents:
 
 ## 5. Bounded 5-Minute Push-to-Done Routine
 
-1. For any active mission or oversight assignment, start a bounded push routine (`@every 5m`, explicit `expiresAt`).
-2. Each run, inspect every orchestrator, L1 lane owner, and active worker:
-   - If a lane paused with non-gated work left, deferred a confirmed root-cause bug to "protect green", or skipped post-fix clip review, intervene with concrete next steps.
-   - If all lanes move cleanly and nothing material changed, stay quiet.
-   - Post a checkpoint only on real milestones, course corrections, wave completions, or new physical locks.
-3. Pause or delete the routine once autonomous work is 100% done (only physical locks or human-only sign-offs remain).
+1. If authorized, use a bounded push routine (e.g. `@every 5m`, explicit `expiresAt`).
+2. Each run, read the [outcome-first goals list](references/outcome-first.md), then inspect existing orchestrators, owners, and workers:
+   - Intervene on paused non-gated work, deferred root causes or skipped post-fix review.
+   - Stay quiet only when every open goal has a verified live or queued owner and recent progress, or its recorded, already-reported stall is unchanged.
+   - Report real milestones, course corrections, wave completions, new material stalls or human-only gates.
+3. Pause or delete the routine when no authorized autonomous steps remain.
 
 ## 6. Verify-Before-Delete Ops Hygiene
 
 When freeing disk space or cleaning artifacts:
 1. Clean safe regenerable caches first (not locked by live processes).
 2. Before deleting large recordings, checkouts, or temp directories: check transcripts/history, have the advisor vet each item, and back up unique files.
-3. Offload durable originals to cloud storage, verify byte size and MD5 checksum, write an agent-readable `INDEX.md` and manifest beside backups, then remove local originals. Leave active databases and volumes untouched unless approved.
+3. Offload durable originals only to an approved backup destination; verify byte size and MD5 checksum, write an agent-readable `INDEX.md` and manifest beside backups, then remove local originals only when authorized. Leave active databases and volumes untouched unless approved.
 
 ## 7. Reporting Flow, Reading Psychology & Visual Storytelling
 
